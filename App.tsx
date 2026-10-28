@@ -20,6 +20,10 @@ import { toArabicDigits } from './src/arabic';
 import { CountingDock } from './src/components/CountingDock';
 import { DhikrReader } from './src/components/DhikrReader';
 import { CounterRing } from './src/components/CounterRing';
+import { ArtisanCounterRing } from './src/components/ArtisanCounterRing';
+import { SanctuaryAtmosphere } from './src/components/SanctuaryBackdrop';
+import { SanctuaryDhikrCard } from './src/components/SanctuaryDhikrCard';
+import { SanctuaryTargetSelector } from './src/components/SanctuaryTargetSelector';
 import { FreeTapMode } from './src/components/FreeTapMode';
 import { LaunchExperience } from './src/components/LaunchExperience';
 import { StorageNotice } from './src/components/StorageNotice';
@@ -104,6 +108,7 @@ function CounterScreen() {
   const finishLaunch = useCallback(() => setLaunchVisible(false), []);
   const nativeHidden = useRef(false);
   const [openModal, setOpenModal] = useState<OpenModal>(null);
+  const [visualStyle, setVisualStyle] = useState<'sanctuary' | 'classic'>('sanctuary');
   const [pendingDhikr, setPendingDhikr] = useState<DhikrOption | null>(null);
   const mainScroll = useRef<ScrollView>(null);
 
@@ -264,6 +269,7 @@ function CounterScreen() {
     >
       <StatusBar style={theme.statusBarStyle} />
       <View pointerEvents="none" style={styles.backgroundOrb} />
+      {visualStyle === 'sanctuary' && <SanctuaryAtmosphere width={width} height={height} />}
 
       {isLoaded && isThemeReady && routineReady && (
         <View
@@ -279,7 +285,18 @@ function CounterScreen() {
             importantForAccessibility={state.fullScreenTap ? 'no-hide-descendants' : 'auto'}
             style={styles.topBar}
           >
-            <View style={styles.headerSpacer} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={visualStyle === 'sanctuary' ? 'التبديل إلى النمط الكلاسيكي' : 'التبديل إلى نمط المحراب والمسبحة'}
+              hitSlop={8}
+              onPress={() => {
+                setVisualStyle(v => v === 'sanctuary' ? 'classic' : 'sanctuary');
+                playHaptic('tap', state.hapticsEnabled);
+              }}
+              style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+            >
+              <SparkleIcon size={18} color={visualStyle === 'sanctuary' ? theme.warm : theme.textMuted} />
+            </Pressable>
             <View style={styles.titleSection}>
               <Text style={styles.appTitle} accessibilityRole="header">
                 ذِكْر
@@ -318,6 +335,8 @@ function CounterScreen() {
                   <DhikrReader phrase={dhikr.phrase} title={dhikr.title} details={dhikr.virtue} testID="single-dhikr-phrase"
                     counter={{ value: `${toArabicDigits(state.count)} من ${toArabicDigits(activeMilestone)}`, canUndo, onTap: handleIncrement, onUndo: handleUndo }} />
                 </View>
+              ) : visualStyle === 'sanctuary' ? (
+                <SanctuaryDhikrCard dhikr={dhikr} compact={compactCounting} onPress={() => setOpenModal('dhikrPicker')} />
               ) : (
               <Pressable
                 accessibilityRole="button"
@@ -359,77 +378,101 @@ function CounterScreen() {
                 <View pointerEvents="none" style={styles.geometryWrapper}>
                   <IslamicGeometryBackground size={geometrySize} opacity={0.72} />
                 </View>
-                <CounterRing
-                  size={ringSize}
-                  count={guided ? guided.stepCount : state.count}
-                  target={guided ? guided.stepTarget : state.target}
-                  title={guided ? guided.dhikr.title : dhikr.title}
-                  guided={guided}
-                  completion={completion}
-                  effectsEnabled={state.visualEffectsEnabled}
-                  onPress={handleIncrement}
+                {visualStyle === 'sanctuary' ? (
+                  <ArtisanCounterRing
+                    size={ringSize}
+                    count={guided ? guided.stepCount : state.count}
+                    target={guided ? guided.stepTarget : state.target}
+                    title={guided ? guided.dhikr.title : dhikr.title}
+                    guided={guided}
+                    completion={completion}
+                    effectsEnabled={state.visualEffectsEnabled}
+                    onPress={handleIncrement}
+                  />
+                ) : (
+                  <CounterRing
+                    size={ringSize}
+                    count={guided ? guided.stepCount : state.count}
+                    target={guided ? guided.stepTarget : state.target}
+                    title={guided ? guided.dhikr.title : dhikr.title}
+                    guided={guided}
+                    completion={completion}
+                    effectsEnabled={state.visualEffectsEnabled}
+                    onPress={handleIncrement}
+                  />
+                )}
+              </View>
+
+              {guided ? (
+                <RoutineProgressStrip progress={guided} />
+              ) : visualStyle === 'sanctuary' ? (
+                <SanctuaryTargetSelector
+                  currentTarget={state.target}
+                  onSelectTarget={(target) => {
+                    dispatchCounter({ type: 'setTarget', target });
+                    playHaptic('tap', state.hapticsEnabled);
+                  }}
+                  onOpenCustomModal={() => setOpenModal('customTarget')}
                 />
-              </View>
+              ) : (
+                <View style={styles.targetSection} accessibilityRole="radiogroup" accessibilityLabel="الهدف">
+                  <View style={styles.targetHeading}>
+                    <Text style={styles.targetTitle}>الهدف</Text>
+                    <Text style={styles.targetHint}>اختر مقدار الورد</Text>
+                  </View>
+                  <View style={[styles.targetRow, fontScale > 1.25 && styles.targetsReflow]}>
+                    {PRESET_TARGETS.map((target) => {
+                      const isSelected = state.target === target;
+                      return (
+                        <Pressable
+                          key={target}
+                          accessibilityRole="radio"
+                          accessibilityLabel={`الهدف ${toArabicDigits(target)}`}
+                          accessibilityState={{ checked: isSelected }}
+                          onPress={() => {
+                            dispatchCounter({ type: 'setTarget', target });
+                            playHaptic('tap', state.hapticsEnabled);
+                          }}
+                          style={({ pressed }) => [
+                            styles.targetChip,
+                            fontScale > 1.25 && styles.targetChipReflow,
+                            isSelected && styles.targetChipSelected,
+                            pressed && styles.pressed,
+                          ]}
+                        >
+                          <Text style={[styles.targetChipText, isSelected && styles.targetChipTextSelected]}>
+                            {toArabicDigits(target)}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
 
-              {guided ? <RoutineProgressStrip progress={guided} /> : (
-              <View style={styles.targetSection} accessibilityRole="radiogroup" accessibilityLabel="الهدف">
-                <View style={styles.targetHeading}>
-                  <Text style={styles.targetTitle}>الهدف</Text>
-                  <Text style={styles.targetHint}>اختر مقدار الورد</Text>
+                    <Pressable
+                      accessibilityRole="radio"
+                      accessibilityLabel={
+                        isPresetTarget
+                          ? 'هدف مخصص'
+                          : `هدف مخصص، الحالي ${toArabicDigits(state.target)}`
+                      }
+                      accessibilityState={{ checked: !isPresetTarget }}
+                      onPress={() => setOpenModal('customTarget')}
+                      style={({ pressed }) => [
+                        styles.targetChip,
+                        styles.customChip,
+                        fontScale > 1.25 && styles.targetChipReflow,
+                        !isPresetTarget && styles.targetChipSelected,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={[styles.targetChipText, !isPresetTarget && styles.targetChipTextSelected]}>
+                        {!isPresetTarget ? `${toArabicDigits(state.target)} ✎` : 'مخصص'}
+                      </Text>
+                    </Pressable>
+                  </View>
                 </View>
-                <View style={[styles.targetRow, fontScale > 1.25 && styles.targetsReflow]}>
-                  {PRESET_TARGETS.map((target) => {
-                    const isSelected = state.target === target;
-                    return (
-                      <Pressable
-                        key={target}
-                        accessibilityRole="radio"
-                        accessibilityLabel={`الهدف ${toArabicDigits(target)}`}
-                        accessibilityState={{ checked: isSelected }}
-                        onPress={() => {
-                          dispatchCounter({ type: 'setTarget', target });
-                          playHaptic('tap', state.hapticsEnabled);
-                        }}
-                        style={({ pressed }) => [
-                          styles.targetChip,
-                          fontScale > 1.25 && styles.targetChipReflow,
-                          isSelected && styles.targetChipSelected,
-                          pressed && styles.pressed,
-                        ]}
-                      >
-                        <Text style={[styles.targetChipText, isSelected && styles.targetChipTextSelected]}>
-                          {toArabicDigits(target)}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-
-                  <Pressable
-                    accessibilityRole="radio"
-                    accessibilityLabel={
-                      isPresetTarget
-                        ? 'هدف مخصص'
-                        : `هدف مخصص، الحالي ${toArabicDigits(state.target)}`
-                    }
-                    accessibilityState={{ checked: !isPresetTarget }}
-                    onPress={() => setOpenModal('customTarget')}
-                    style={({ pressed }) => [
-                      styles.targetChip,
-                      styles.customChip,
-                      fontScale > 1.25 && styles.targetChipReflow,
-                      !isPresetTarget && styles.targetChipSelected,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <Text style={[styles.targetChipText, !isPresetTarget && styles.targetChipTextSelected]}>
-                      {!isPresetTarget ? `${toArabicDigits(state.target)} ✎` : 'مخصص'}
-                    </Text>
-                  </Pressable>
-                </View>
-              </View>
               )}
 
-              <CountingDock guided={!!guided} canUndo={canUndo} routinesAvailable={routineHydration === 'ready'} onUndo={handleUndo}
+              <CountingDock guided={!!guided} canUndo={canUndo} routinesAvailable={routineHydration === 'ready'} variant={visualStyle} onUndo={handleUndo}
                 onReset={() => setOpenModal('resetConfirm')} onLibrary={() => setOpenModal('dhikrPicker')}
                 onRoutines={() => { if (routineHydration === 'ready') setCatalogVisible(true); }}
                 onFreeTap={() => {
@@ -491,10 +534,12 @@ function CounterScreen() {
         fullScreenTap={state.fullScreenTap}
         totalSessionCount={Math.min(Number.MAX_SAFE_INTEGER, state.totalSessionCount + routineState.totalRecorded)}
         statisticsIncomplete={routineHydration !== 'ready'}
+        visualStyle={visualStyle}
         onClose={() => setOpenModal(null)}
         onToggleHaptics={(enabled) => dispatchCounter({ type: 'setHaptics', enabled })}
         onToggleVisualEffects={(enabled) => dispatchCounter({ type: 'setVisualEffects', enabled })}
         onToggleFullScreenTap={(enabled) => dispatchCounter({ type: 'setFullScreenTap', enabled })}
+        onToggleVisualStyle={setVisualStyle}
         onResetStats={() => setOpenModal('resetStatsConfirm')}
       />
 

@@ -358,10 +358,12 @@ type SettingsProps = {
   fullScreenTap: boolean;
   totalSessionCount: number;
   statisticsIncomplete?: boolean;
+  visualStyle?: "sanctuary" | "classic";
   onClose: () => void;
   onToggleHaptics: (enabled: boolean) => void;
   onToggleVisualEffects: (enabled: boolean) => void;
   onToggleFullScreenTap: (enabled: boolean) => void;
+  onToggleVisualStyle?: (style: "sanctuary" | "classic") => void;
   onResetStats: () => void;
 };
 
@@ -372,10 +374,12 @@ export function SettingsModal({
   fullScreenTap,
   totalSessionCount,
   statisticsIncomplete = false,
+  visualStyle = "sanctuary",
   onClose,
   onToggleHaptics,
   onToggleVisualEffects,
   onToggleFullScreenTap,
+  onToggleVisualStyle,
   onResetStats,
 }: SettingsProps) {
   const styles = useModalStyles();
@@ -403,6 +407,52 @@ export function SettingsModal({
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} style={styles.settingsScroll}>
           {visible && <ReadingPreferences />}
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitle}>النمط البصري</Text>
+            <Text style={styles.sectionHint}>طراز واجهة التطبيق</Text>
+          </View>
+          <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityLabel="نمط المحراب والمسبحة"
+              accessibilityState={{ checked: visualStyle === "sanctuary" }}
+              onPress={() => onToggleVisualStyle?.("sanctuary")}
+              style={[
+                styles.categoryChip,
+                visualStyle === "sanctuary" && styles.categoryChipSelected,
+                { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 10 },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.categoryChipText,
+                  visualStyle === "sanctuary" && styles.categoryChipTextSelected,
+                ]}
+              >
+                المحراب والمسبحة
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityLabel="النمط الكلاسيكي"
+              accessibilityState={{ checked: visualStyle === "classic" }}
+              onPress={() => onToggleVisualStyle?.("classic")}
+              style={[
+                styles.categoryChip,
+                visualStyle === "classic" && styles.categoryChipSelected,
+                { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 10 },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.categoryChipText,
+                  visualStyle === "classic" && styles.categoryChipTextSelected,
+                ]}
+              >
+                النمط الكلاسيكي
+              </Text>
+            </Pressable>
+          </View>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>المظهر</Text>
             <Text style={styles.sectionHint}>يتغير فورًا</Text>
