@@ -287,6 +287,7 @@ function CounterScreen() {
 
       {isLoaded && isThemeReady && routineReady && visualStyleReady && (
         <View
+          {...Platform.select({ web: { lang: 'ar' } })}
           aria-hidden={launchVisible}
           accessibilityElementsHidden={launchVisible}
           importantForAccessibility={launchVisible ? 'no-hide-descendants' : 'auto'}
@@ -448,6 +449,7 @@ function CounterScreen() {
                           key={target}
                           accessibilityRole="radio"
                           accessibilityLabel={`الهدف ${toArabicDigits(target)}`}
+                          aria-checked={isSelected}
                           accessibilityState={{ checked: isSelected }}
                           onPress={() => {
                             dispatchCounter({ type: 'setTarget', target });
@@ -474,6 +476,7 @@ function CounterScreen() {
                           ? 'هدف مخصص'
                           : `هدف مخصص، الحالي ${toArabicDigits(state.target)}`
                       }
+                      aria-checked={!isPresetTarget}
                       accessibilityState={{ checked: !isPresetTarget }}
                       onPress={() => setOpenModal('customTarget')}
                       style={({ pressed }) => [
@@ -673,15 +676,18 @@ function createStyles(theme: ThemeTokens) {
       width: 260,
     },
     root: {
-      direction: 'rtl',
+      direction: Platform.OS === 'web' ? undefined : 'rtl',
       flex: 1,
     },
     topBar: {
       alignItems: 'center',
+      alignSelf: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
+      maxWidth: 480,
       paddingHorizontal: 20,
       paddingVertical: 9,
+      width: '100%',
       zIndex: 20,
     },
     headerSpacer: {

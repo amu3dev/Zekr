@@ -386,12 +386,13 @@ export function ArtisanCounterRing({
 
           {/* Sacred Central Numeral */}
           <View
+            {...Platform.select({ web: { dir: 'ltr' } })}
             style={{
               width: innerArchSize - 18,
               height: '43%',
               top: '28%',
               position: 'absolute',
-              direction: 'ltr',
+              direction: Platform.OS === 'web' ? undefined : 'ltr',
             }}
           >
             <Text

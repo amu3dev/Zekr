@@ -21,7 +21,7 @@ export function ReadingPreferences({ compact = false, phrase }: { compact?: bool
       {compact ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
         {READING_MODES.map(mode => <ReadingControl key={mode.id} choice label={mode.label} selected={value.mode === mode.id}
           disabled={hydration !== 'ready'} onPress={() => { update({ mode: mode.id }); if (compact) setExpanded(false); }} />)}
-      </ScrollView> : <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 4 }}>
+      </ScrollView> : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
         {READING_MODES.map(mode => <View key={mode.id} style={{ width: '48%' }}><ReadingControl choice label={mode.label} selected={value.mode === mode.id}
           disabled={hydration !== 'ready'} onPress={() => { update({ mode: mode.id }); if (compact) setExpanded(false); }} /></View>)}
       </View>}

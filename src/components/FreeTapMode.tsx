@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Animated,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -116,6 +117,8 @@ function ImmersiveFreeTapMode({
   const countFontSize = ringSize * (countDigits <= 2 ? 0.25 : countDigits === 3 ? 0.21 : countDigits === 4 ? 0.17 : 0.13);
   const phraseStyle = getPhraseStyle(dhikr.phrase.length);
   const progressDashOffset = CIRCUMFERENCE * (1 - progress);
+  // RN Web's box-none re-enables every descendant, including the painted numeral.
+  const hudPointerEvents = Platform.OS === 'web' ? 'none' : 'box-none';
 
   useEffect(() => {
     if (reduceMotion || !effectsEnabled) {
@@ -173,7 +176,7 @@ function ImmersiveFreeTapMode({
         style={({ pressed }) => [styles.tapSurface, effectsEnabled && pressed && styles.tapSurfacePressed]}
       />
 
-      <View pointerEvents="box-none" style={styles.hud}>
+      <View pointerEvents={hudPointerEvents} style={styles.hud}>
         <View
           accessible
           accessibilityLabel={`الذكر الحالي: ${dhikr.phrase}`}
@@ -297,7 +300,7 @@ function ImmersiveFreeTapMode({
         </View>
 
         <View
-          pointerEvents="box-none"
+          pointerEvents={hudPointerEvents}
           style={[styles.bottomSection, { paddingBottom: Math.max(16, bottomInset + 12) }]}
         >
           <Text
@@ -311,6 +314,7 @@ function ImmersiveFreeTapMode({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="إنهاء وضع النقر الحر"
+            pointerEvents="auto"
             hitSlop={8}
             onPress={onExit}
             style={({ pressed }) => [styles.exitButton, pressed && styles.pressed]}

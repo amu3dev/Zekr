@@ -320,7 +320,16 @@ export function CounterRing({ size, count, target, title, completion, effectsEna
 
           {/* A bounded slot lets native auto-fit use both width and height. The
               numeral run stays untransformed so Android fallback glyphs are stable. */}
-          <View style={{ width: size * 0.64 - 18, height: '43%', top: '28%', position: 'absolute', direction: 'ltr' }}>
+          <View
+            {...Platform.select({ web: { dir: 'ltr' } })}
+            style={{
+              width: size * 0.64 - 18,
+              height: '43%',
+              top: '28%',
+              position: 'absolute',
+              direction: Platform.OS === 'web' ? undefined : 'ltr',
+            }}
+          >
             <Text
               style={[
                 styles.countText,

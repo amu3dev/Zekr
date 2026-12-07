@@ -23,9 +23,9 @@ function meets(foreground, background, minimum, label) {
   assert.ok(ratio >= minimum, `${label}: ${ratio.toFixed(3)} < ${minimum}`);
 }
 
-test('theme registry contains six distinct, well-configured themes', () => {
-  assert.equal(THEME_IDS.length, 6);
-  assert.equal(THEME_OPTIONS.length, 6);
+test('theme registry contains nine distinct, well-configured themes', () => {
+  assert.equal(THEME_IDS.length, 9);
+  assert.equal(THEME_OPTIONS.length, 9);
   const expected = [
     'midnightSapphire',
     'royalAmethyst',
@@ -33,6 +33,9 @@ test('theme registry contains six distinct, well-configured themes', () => {
     'obsidianEmber',
     'glacierPrism',
     'solarPulse',
+    'emeraldSanctuary',
+    'cordobaStone',
+    'roseAlabaster',
   ];
   assert.deepEqual(THEME_IDS, expected);
   for (const id of expected) {
@@ -91,6 +94,58 @@ test('Solar Pulse meets text and component contrast requirements', () => {
     }
     meets(t.onWarm, t.warm, 4.5, 'button text on warm');
   }
+  meets(t.warmBright, t.ringInner, 3, 'counter on ringInner');
+  meets(t.beadActiveBase, t.beadInactiveBase, 3, 'active vs inactive bead bodies');
+  meets(t.switchActiveThumb, t.switchActiveTrack, 3, 'switch thumb / track');
+  meets(t.switchActiveTrack, t.modalCard, 3, 'switch track / modalCard');
+});
+
+test('Emerald Sanctuary meets text and component contrast requirements', () => {
+  const t = THEMES.emeraldSanctuary;
+  const surfaces = [t.backgroundStart, t.backgroundMid, t.backgroundEnd, t.surface, t.surfaceElevated, t.modalCard];
+  for (const bg of surfaces) {
+    meets(t.warmBright, bg, 3, `counter on ${bg}`);
+    for (const fg of [t.text, t.textSoft, t.textMuted, t.textDim, t.textFaint]) {
+      meets(fg, bg, 4.5, `text ${fg} on ${bg}`);
+    }
+    meets(t.onWarm, t.warm, 4.5, 'button text on warm');
+  }
+  meets(t.warmBright, t.ringInner, 3, 'counter on ringInner');
+  meets(t.beadActiveBase, t.beadInactiveBase, 3, 'active vs inactive bead bodies');
+  meets(t.switchActiveThumb, t.switchActiveTrack, 3, 'switch thumb / track');
+  meets(t.switchActiveTrack, t.modalCard, 3, 'switch track / modalCard');
+});
+
+test('Cordoba Stone meets text and component contrast requirements', () => {
+  const t = THEMES.cordobaStone;
+  const surfaces = [t.backgroundStart, t.backgroundMid, t.backgroundEnd, t.surface, t.surfaceElevated, t.modalCard];
+  for (const bg of surfaces) {
+    meets(t.warmBright, bg, 3, `counter on ${bg}`);
+    for (const fg of [t.text, t.textSoft, t.textMuted, t.textDim, t.textFaint]) {
+      meets(fg, bg, 4.5, `text ${fg} on ${bg}`);
+    }
+    meets(t.onWarm, t.warm, 4.5, 'button text on warm');
+  }
+  meets(t.warmBright, t.ringInner, 3, 'counter on ringInner');
+  meets(t.beadActiveBase, t.beadInactiveBase, 3, 'active vs inactive bead bodies');
+  meets(t.switchActiveThumb, t.switchActiveTrack, 3, 'switch thumb / track');
+  meets(t.switchActiveTrack, t.modalCard, 3, 'switch track / modalCard');
+});
+
+test('Rose Alabaster meets text and component contrast requirements', () => {
+  const t = THEMES.roseAlabaster;
+  const surfaces = [t.backgroundStart, t.backgroundMid, t.backgroundEnd, t.surface, t.surfaceElevated, t.modalCard];
+  for (const bg of surfaces) {
+    meets(t.warmBright, bg, 3, `counter on ${bg}`);
+    for (const fg of [t.text, t.textSoft, t.textMuted, t.textDim, t.textFaint]) {
+      meets(fg, bg, 4.5, `text ${fg} on ${bg}`);
+    }
+    const pill = over(t.warmSurface, bg);
+    meets(t.warm, pill, 4.5, `warm on pill over ${bg}`);
+    meets(t.onWarm, t.warm, 4.5, 'button text on warm');
+  }
+  const modalSoft = over(t.surfaceSoft, t.modalCard);
+  meets(t.textDim, modalSoft, 4.5, 'secondary modal surface label');
   meets(t.warmBright, t.ringInner, 3, 'counter on ringInner');
   meets(t.beadActiveBase, t.beadInactiveBase, 3, 'active vs inactive bead bodies');
   meets(t.switchActiveThumb, t.switchActiveTrack, 3, 'switch thumb / track');

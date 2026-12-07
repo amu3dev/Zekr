@@ -54,7 +54,11 @@ export function ModalShell({
       visible={visible}
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
+      <KeyboardAvoidingView
+        {...Platform.select({ web: { lang: 'ar' } })}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.backdrop}
+      >
         <Pressable accessible={false} importantForAccessibility="no" style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.card} accessibilityViewIsModal>
           <View style={styles.sheetHandle} />
@@ -651,7 +655,7 @@ function createStyles(theme: ThemeTokens) {
     backdrop: {
       alignItems: 'center',
       backgroundColor: theme.backdrop,
-      direction: 'rtl',
+      direction: Platform.OS === 'web' ? undefined : 'rtl',
       flex: 1,
       justifyContent: 'center',
       padding: 18,

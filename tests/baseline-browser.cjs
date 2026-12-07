@@ -81,12 +81,12 @@ const slug = id => id.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
     };
     await mount();
     const registry = await page.evaluate(() => window.registry);
-    assert.deepEqual(registry.map(t=>t.id), ['midnightSapphire','royalAmethyst','softIvory','obsidianEmber','glacierPrism','solarPulse']);
+    assert.deepEqual(registry.map(t=>t.id), ['midnightSapphire','royalAmethyst','softIvory','obsidianEmber','glacierPrism','solarPulse','emeraldSanctuary','cordobaStone','roseAlabaster']);
     const results = [];
     for (const theme of registry) {
       await page.getByRole('button',{name:'القائمة والإعدادات'}).click();
       const browse = page.getByRole('button',{name:/استعراض المظاهر/});
-      assert.match(await browse.getAttribute('aria-label'), /٦ مظاهر متاحة/);
+      assert.match(await browse.getAttribute('aria-label'), /٩ مظاهر متاحة/);
       await browse.click();
       const radios = page.getByRole('radiogroup',{name:'المظاهر'}).getByRole('radio');
       assert.equal(await radios.count(),registry.length);

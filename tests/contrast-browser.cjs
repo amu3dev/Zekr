@@ -52,7 +52,7 @@ fs.mkdirSync(output, { recursive: true });
  const browser=await chromium.launch({headless:true,chromiumSandbox:true,...(process.env.ZEKR_QA_CHROME ? {executablePath:process.env.ZEKR_QA_CHROME} : {})});
  const phase=process.env.QA_PHASE || 'after';
  const results=[];
- for(const theme of (process.env.ZEKR_QA_THEMES || 'softIvory,midnightSapphire,royalAmethyst,obsidianEmber,glacierPrism,solarPulse').split(',')) {
+ for(const theme of (process.env.ZEKR_QA_THEMES || 'softIvory,midnightSapphire,royalAmethyst,obsidianEmber,glacierPrism,solarPulse,emeraldSanctuary,cordobaStone,roseAlabaster').split(',')) {
   const context=await browser.newContext({viewport:{width:Number(process.env.ZEKR_QA_WIDTH || 390),height:Number(process.env.ZEKR_QA_HEIGHT || 844)},deviceScaleFactor:1,hasTouch:true,reducedMotion:'reduce'});
   const page=await context.newPage();
   const errors=[]; page.on('pageerror',e=>errors.push(e.message));
@@ -91,6 +91,9 @@ fs.mkdirSync(output, { recursive: true });
     obsidianEmber: 'جمر الليل',
     glacierPrism: 'طيف الجليد',
     solarPulse: 'نبض الشمس',
+    emeraldSanctuary: 'روضة الزمرد',
+    cordobaStone: 'حجر قرطبة',
+    roseAlabaster: 'عقيق الفجر',
   };
   const selected = page.getByRole('radio', {name: new RegExp(themeLabels[theme] || theme)});
   const readState = element => {
@@ -156,7 +159,7 @@ fs.mkdirSync(output, { recursive: true });
  }
  fs.writeFileSync(`${output}/${phase}-browser-results.json`,JSON.stringify(results,null,2));
  const compPage = await browser.newPage({ viewport: { width: 1400, height: 750 }, deviceScaleFactor: 2 });
- const themeList = ['midnightSapphire', 'royalAmethyst', 'softIvory', 'obsidianEmber', 'glacierPrism', 'solarPulse'];
+ const themeList = ['midnightSapphire', 'royalAmethyst', 'softIvory', 'obsidianEmber', 'glacierPrism', 'solarPulse', 'emeraldSanctuary', 'cordobaStone', 'roseAlabaster'];
  const themeTitles = {
    midnightSapphire: 'Midnight Sapphire<br><span style="color:#F0CF91;font-size:15px">ياقوت الليل</span>',
    royalAmethyst: 'Royal Amethyst<br><span style="color:#F4B7A7;font-size:15px">الجمشت الملكي</span>',
@@ -164,6 +167,9 @@ fs.mkdirSync(output, { recursive: true });
    obsidianEmber: 'Obsidian Ember<br><span style="color:#FF794F;font-size:15px">جمر الليل</span>',
    glacierPrism: 'Glacier Prism<br><span style="color:#087F99;font-size:15px">طيف الجليد</span>',
    solarPulse: 'Solar Pulse<br><span style="color:#FF866B;font-size:15px">نبض الشمس</span>',
+   emeraldSanctuary: 'Emerald Sanctuary<br><span style="color:#E5C178;font-size:15px">روضة الزمرد</span>',
+   cordobaStone: 'Cordoba Stone<br><span style="color:#E5A958;font-size:15px">حجر قرطبة</span>',
+   roseAlabaster: 'Rose Alabaster<br><span style="color:#9C3047;font-size:15px">عقيق الفجر</span>',
  };
  const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
