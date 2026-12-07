@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { toArabicDigits } from '../arabic';
@@ -55,10 +55,7 @@ function TasbeehPreview({ theme, size = 116 }: { theme: ThemeTokens; size?: numb
 export function CurrentThemeCard({ compact }: { compact: boolean }) {
   const { theme } = useTheme();
   return (
-    <View
-      {...Platform.select({ web: { lang: 'ar' } })}
-      accessible
-      accessibilityLabel={`المظهر الحالي: ${theme.displayName}، ${theme.subtitle}، مفعّل`}
+    <View accessible accessibilityLabel={`المظهر الحالي: ${theme.displayName}، ${theme.subtitle}، مفعّل`}
       style={[styles.currentCard, { backgroundColor: theme.background, borderColor: theme.surfaceBorderActive },
         compact && styles.currentCardCompact]}>
       <TasbeehPreview theme={theme} size={100} />
@@ -94,13 +91,8 @@ export function ThemeGallery() {
   return (
     <ScrollView style={styles.galleryScroll} contentContainerStyle={styles.galleryContent}
       indicatorStyle={theme.statusBarStyle === 'dark' ? 'black' : 'white'}>
-      <View
-        {...Platform.select({ web: { lang: 'ar' } })}
-        accessibilityRole="radiogroup"
-        accessibilityLabel="المظاهر"
-        onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)}
-        style={styles.grid}
-      >
+      <View accessibilityRole="radiogroup" accessibilityLabel="المظاهر"
+        onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)} style={styles.grid}>
         {rows.map((row) => (
           <View key={`${columns}-${row[0].id}`} style={styles.gridRow}>
             {row.map((option) => {
@@ -142,7 +134,7 @@ const styles = StyleSheet.create({
   previewCopy: { position: 'absolute', alignItems: 'center' },
   previewCount: { fontSize: 22, fontWeight: '700' },
   previewTarget: { fontSize: 9, marginTop: 1 },
-  currentCard: { borderWidth: 1, borderRadius: 18, padding: 12, gap: 12, direction: Platform.OS === 'web' ? undefined : 'rtl' },
+  currentCard: { borderWidth: 1, borderRadius: 18, padding: 12, gap: 12, direction: 'rtl' },
   currentCardCompact: { flexDirection: 'row', alignItems: 'center' },
   currentCopy: { flex: 1, flexShrink: 1 },
   name: { fontSize: 15, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl' },
@@ -151,7 +143,7 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 12, fontWeight: '600', textAlign: 'right', writingDirection: 'rtl', flexShrink: 1 },
   galleryScroll: { maxHeight: 510, flexShrink: 1 },
   galleryContent: { paddingBottom: 4 },
-  grid: { gap: 12, direction: Platform.OS === 'web' ? undefined : 'rtl' },
+  grid: { gap: 12, direction: 'rtl' },
   gridRow: { flexDirection: 'row', gap: 12, alignItems: 'stretch' },
   emptyCell: { flex: 1 },
   galleryCard: { flex: 1, borderWidth: 2, borderRadius: 18, padding: 8, minHeight: 220 },
