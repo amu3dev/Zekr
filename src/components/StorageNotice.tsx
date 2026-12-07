@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { counterPersistence, routinePersistence, themePersistence } from '../storage';
 import { useTheme } from '../theme';
@@ -30,6 +30,7 @@ export function StorageNotice({ initialization, onRetry }: {
   const { theme } = useTheme();
   return (
     <View
+      {...Platform.select({ web: { lang: 'ar' } })}
       accessibilityLiveRegion="polite"
       style={[styles.notice, { backgroundColor: theme.background, borderColor: theme.accent }]}
     >
@@ -55,7 +56,7 @@ export function StorageNotice({ initialization, onRetry }: {
 
 const styles = StyleSheet.create({
   modalNotice: { maxHeight: 200, flexGrow: 0, marginBottom: 8 },
-  notice: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 8, direction: 'rtl' },
+  notice: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 8, direction: Platform.OS === 'web' ? undefined : 'rtl' },
   title: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
   message: { fontSize: 14, lineHeight: 22, textAlign: 'center' },
   retry: { minHeight: 48, justifyContent: 'center', borderWidth: 1, borderRadius: 12, padding: 8 },

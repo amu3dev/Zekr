@@ -152,10 +152,8 @@ const phase=process.env.QA_PHASE || 'after';
     if(phase==='after') for(const scale of [1,2]) {
       const {page,context}=await open({singleMode:true,free:true,width:320,height:844,scale});
       await capture(page,`single-free-${scale}x`);
-      // RN Web's box-none CSS re-enables HUD descendants, unlike native hit testing.
-      // Use the exposed immersive surface, as the existing milestone suite does.
-      // Enlarged mode owns its descendants and supports the normal center click.
-      await button(page,'النقر الحر').click(scale===1 ? {position:{x:2,y:300}} : {});
+      // The numeral/HUD must not block the center of the tap surface.
+      await button(page,'النقر الحر').click();
       await page.waitForFunction(()=>window.storageAPI.counterPersistence.getSnapshot().value.count===45);
       await button(page,'إنهاء وضع النقر الحر').click();
       await page.getByTestId('central-counter-text').filter({hasText:'٤٥'}).waitFor();

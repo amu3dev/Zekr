@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Animated,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -24,7 +25,7 @@ import { DhikrReader } from './DhikrReader';
 const VIEWBOX = 320;
 const CENTER = VIEWBOX / 2;
 const RADIUS = 118;
-const STROKE = 7;
+const STROKE = 3;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 type Props = {
@@ -45,7 +46,7 @@ function getPhraseStyle(phraseLength: number) {
   if (phraseLength > 180) return { fontSize: 15.5, lineHeight: 25 };
   if (phraseLength > 105) return { fontSize: 17.5, lineHeight: 28 };
   if (phraseLength > 65) return { fontSize: 20, lineHeight: 32 };
-  return { fontSize: 23, lineHeight: 36 };
+  return { fontSize: 27, lineHeight: 42 };
 }
 
 export function FreeTapMode(props: Props) {
@@ -59,6 +60,7 @@ export function FreeTapMode(props: Props) {
 /** Large text can scroll to every control; the everyday immersive surface stays unchanged. */
 function AccessibleFreeTapMode({ count, target, completion, dhikr, effectsEnabled, topInset, bottomInset, onTap, onExit, onUndo }: Props) {
   const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const { width, height, fontScale } = useWindowDimensions();
   const fit = fontScale <= 1.25 && height - topInset - bottomInset >= 540;
   const { activeMilestone } = getMilestoneProgress(count, target);
@@ -66,9 +68,9 @@ function AccessibleFreeTapMode({ count, target, completion, dhikr, effectsEnable
     zIndex: 100, backgroundColor: theme.background, paddingTop: topInset, paddingBottom: bottomInset,
   }]}>
     <CountingBackdrop />
-    <ScrollView scrollEnabled={!fit} contentContainerStyle={{ padding: 18, gap: 12, alignItems: 'center', flexGrow: 1, ...(fit ? { flex: 1 } : {}) }}>
+    <ScrollView scrollEnabled={!fit} contentContainerStyle={[styles.accessibleContent, fit && { flex: 1 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="إنهاء وضع النقر الحر" onPress={onExit}
-        style={{ minHeight: 44, minWidth: 44, padding: 10, alignSelf: 'flex-end', justifyContent: 'center' }}>
+        style={[styles.exitButton, { alignSelf: 'flex-end', paddingHorizontal: 12 }]}>
         <CloseIcon size={22} color={theme.iconAccent} />
       </Pressable>
       <View style={{ width: '100%' }}>
@@ -116,6 +118,8 @@ function ImmersiveFreeTapMode({
   const countFontSize = ringSize * (countDigits <= 2 ? 0.25 : countDigits === 3 ? 0.21 : countDigits === 4 ? 0.17 : 0.13);
   const phraseStyle = getPhraseStyle(dhikr.phrase.length);
   const progressDashOffset = CIRCUMFERENCE * (1 - progress);
+  // RN Web's box-none re-enables every descendant, including the painted numeral.
+  const hudPointerEvents = Platform.OS === 'web' ? 'none' : 'box-none';
 
   useEffect(() => {
     if (reduceMotion || !effectsEnabled) {
@@ -173,7 +177,7 @@ function ImmersiveFreeTapMode({
         style={({ pressed }) => [styles.tapSurface, effectsEnabled && pressed && styles.tapSurfacePressed]}
       />
 
-      <View pointerEvents="box-none" style={styles.hud}>
+      <View pointerEvents={hudPointerEvents} style={styles.hud}>
         <View
           accessible
           accessibilityLabel={`الذكر الحالي: ${dhikr.phrase}`}
@@ -187,6 +191,7 @@ function ImmersiveFreeTapMode({
             allowFontScaling
             minimumFontScale={0.62}
             numberOfLines={10}
+            textBreakStrategy="balanced"
             style={[styles.dhikrPhrase, phraseStyle]}
           >
             {dhikr.phrase}
@@ -210,14 +215,7 @@ function ImmersiveFreeTapMode({
                     <Stop offset="100%" stopColor={theme.warmDeep} />
                   </LinearGradient>
                 </Defs>
-                <Circle
-                  cx={CENTER}
-                  cy={CENTER}
-                  fill="none"
-                  r={RADIUS + 8}
-                  stroke={theme.surfaceBorder}
-                  strokeWidth={1}
-                />
+
                 <Circle
                   cx={CENTER}
                   cy={CENTER}
@@ -229,14 +227,10 @@ function ImmersiveFreeTapMode({
                 <Circle
                   cx={CENTER}
                   cy={CENTER}
-                  fill="none"
-                  r={RADIUS}
-                  stroke={theme.trackGlow}
-                  strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-                  strokeDashoffset={progressDashOffset}
-                  strokeLinecap="round"
-                  strokeWidth={STROKE + 6}
-                  transform={`rotate(-90 ${CENTER} ${CENTER})`}
+                  fill={theme.surface}
+                  r={RADIUS - 16}
+                  stroke={theme.warmBorder}
+                  strokeWidth={1}
                 />
                 <Circle
                   cx={CENTER}
@@ -297,7 +291,7 @@ function ImmersiveFreeTapMode({
         </View>
 
         <View
-          pointerEvents="box-none"
+          pointerEvents={hudPointerEvents}
           style={[styles.bottomSection, { paddingBottom: Math.max(16, bottomInset + 12) }]}
         >
           <Text
@@ -311,6 +305,7 @@ function ImmersiveFreeTapMode({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="إنهاء وضع النقر الحر"
+            pointerEvents="auto"
             hitSlop={8}
             onPress={onExit}
             style={({ pressed }) => [styles.exitButton, pressed && styles.pressed]}
@@ -340,9 +335,12 @@ function createStyles(theme: ThemeTokens) {
     hud: {
       ...StyleSheet.absoluteFill,
       alignItems: 'center',
-      justifyContent: 'space-between',
+      justifyContent: 'center',
+      gap: 16,
       paddingHorizontal: 20,
     },
+    accessibleContent: { alignSelf: 'center', width: '100%', maxWidth: 516,
+      padding: 18, gap: 12, alignItems: 'center', flexGrow: 1 },
     phraseSection: {
       alignItems: 'center',
       flexShrink: 1,
@@ -350,14 +348,13 @@ function createStyles(theme: ThemeTokens) {
       width: '100%',
     },
     modeLabel: {
-      color: theme.textDim,
-      fontSize: 11,
+      color: theme.textMuted,
+      fontSize: 13,
       fontWeight: '700',
-      letterSpacing: 0.5,
       marginBottom: 4,
     },
     dhikrTitle: {
-      color: theme.warm,
+      color: theme.textMuted,
       fontSize: 13,
       fontWeight: '800',
       marginBottom: 10,
@@ -369,12 +366,13 @@ function createStyles(theme: ThemeTokens) {
       maxWidth: 420,
       textAlign: 'center',
       width: '100%',
+      ...Platform.select({ web: { textWrap: 'balance' } }),
     },
     counterSection: {
       alignItems: 'center',
       flex: 1,
       justifyContent: 'center',
-      maxHeight: 340,
+      maxHeight: 380,
       minHeight: 194,
       width: '100%',
     },
@@ -400,7 +398,6 @@ function createStyles(theme: ThemeTokens) {
       color: theme.warmBright,
       fontWeight: '800',
       includeFontPadding: false,
-      letterSpacing: -1.5,
       textAlign: 'center',
     },
     progressText: {
@@ -415,8 +412,8 @@ function createStyles(theme: ThemeTokens) {
       fontWeight: '500',
     },
     cycleText: {
-      color: theme.textDim,
-      fontSize: 11,
+      color: theme.textMuted,
+      fontSize: 12,
       marginTop: 7,
     },
     bottomSection: {
@@ -425,8 +422,8 @@ function createStyles(theme: ThemeTokens) {
       width: '100%',
     },
     tapHint: {
-      color: theme.textDim,
-      fontSize: 12,
+      color: theme.textMuted,
+      fontSize: 14,
     },
     completionText: {
       color: theme.success,
@@ -439,10 +436,13 @@ function createStyles(theme: ThemeTokens) {
       alignItems: 'center',
       backgroundColor: theme.surfaceSoft,
       borderColor: theme.surfaceBorder,
-      borderRadius: 22,
+      borderRadius: 12,
       borderWidth: 1,
       flexDirection: 'row',
       gap: 7,
+      justifyContent: 'center',
+      minHeight: 48,
+      minWidth: 48,
       paddingHorizontal: 20,
       paddingVertical: 11,
     },
@@ -453,7 +453,6 @@ function createStyles(theme: ThemeTokens) {
     },
     pressed: {
       opacity: 0.72,
-      transform: [{ scale: 0.98 }],
     },
   });
 }

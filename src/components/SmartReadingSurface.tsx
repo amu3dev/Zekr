@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { toArabicDigits } from '../arabic';
 import { useReadingSafety } from '../hooks/useReadingSafety';
@@ -97,7 +97,8 @@ export function SmartReadingSurface({ phrase, preferences, preview = false }: {
   return <View testID={`smart-reader-${mode}`} style={{ gap: 8, minHeight: 0, flexShrink: 1 }}>
     {staticText ? <ScrollView style={{ maxHeight: available }} removeClippedSubviews={false}>
       <Text selectable testID="smart-accessible-phrase" style={[styles.phrase, { paddingVertical: 8 }]}>{phrase}</Text>
-    </ScrollView> : mode === 'ticker' ? <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ overflow: 'hidden', direction: 'ltr', paddingVertical: 12 }}>
+    </ScrollView> : mode === 'ticker' ? <View {...Platform.select({ web: { dir: 'ltr' } })}
+      onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ overflow: 'hidden', direction: Platform.OS === 'web' ? undefined : 'ltr', paddingVertical: 12 }}>
       <ScrollView horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false} style={{ opacity: textWidth ? 1 : 0 }}
         contentContainerStyle={{ width: textWidth ? Math.max(width, textWidth) : undefined }}>
         <Animated.View style={{ width: textWidth || undefined, transform: [{ translateX: Animated.subtract(translation, travel) }] }}>

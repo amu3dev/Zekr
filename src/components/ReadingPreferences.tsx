@@ -21,7 +21,7 @@ export function ReadingPreferences({ compact = false, phrase }: { compact?: bool
       {compact ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
         {READING_MODES.map(mode => <ReadingControl key={mode.id} choice label={mode.label} selected={value.mode === mode.id}
           disabled={hydration !== 'ready'} onPress={() => { update({ mode: mode.id }); if (compact) setExpanded(false); }} />)}
-      </ScrollView> : <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 4 }}>
+      </ScrollView> : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
         {READING_MODES.map(mode => <View key={mode.id} style={{ width: '48%' }}><ReadingControl choice label={mode.label} selected={value.mode === mode.id}
           disabled={hydration !== 'ready'} onPress={() => { update({ mode: mode.id }); if (compact) setExpanded(false); }} /></View>)}
       </View>}
@@ -37,7 +37,7 @@ export function ReadingPreferences({ compact = false, phrase }: { compact?: bool
       </>}
       {!compact && <View testID="reading-live-preview" style={{ padding: 12, borderRadius: 14, backgroundColor: theme.warmSurface }}>
         <Text style={{ color: theme.textMuted, textAlign: 'right', fontSize: 12, paddingBottom: 8 }}>معاينة حية — سيد الاستغفار</Text>
-        {value.mode === 'full' ? <ScrollView style={{ maxHeight: 140 }}><Text style={{ color: theme.text, fontSize: 20, lineHeight: 38, textAlign: 'right', writingDirection: 'rtl', paddingVertical: 8 }}>
+        {value.mode === 'full' ? <ScrollView style={{ maxHeight: 122 }}><Text style={{ color: theme.text, fontSize: 20, lineHeight: 38, textAlign: 'right', writingDirection: 'rtl', paddingVertical: 8 }}>
           {phrase ?? DHIKR_OPTIONS.find(item => item.id === 'sayyid_istighfar')!.phrase}
         </Text></ScrollView> : <SmartReadingSurface key={value.mode} preview preferences={value}
           phrase={phrase ?? DHIKR_OPTIONS.find(item => item.id === 'sayyid_istighfar')!.phrase} />}

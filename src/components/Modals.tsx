@@ -53,11 +53,10 @@ export function ModalShell({
       visible={visible}
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
+      <KeyboardAvoidingView {...Platform.select({ web: { lang: 'ar' } })}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
         <Pressable accessible={false} importantForAccessibility="no" style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.card} accessibilityViewIsModal>
-          <View style={styles.sheetHandle} />
-
           <View style={styles.modalHeader}>
             <View style={styles.modalHeaderCopy}>
               <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={textScaleLimit}>
@@ -578,19 +577,19 @@ function createStyles(theme: ThemeTokens) {
     backdrop: {
       alignItems: 'center',
       backgroundColor: theme.backdrop,
-      direction: 'rtl',
+      direction: Platform.OS === 'web' ? undefined : 'rtl',
       flex: 1,
       justifyContent: 'center',
       padding: 18,
     },
     card: {
       backgroundColor: theme.modalCard,
-      borderColor: theme.modalBorder,
-      borderRadius: 26,
-      borderWidth: 1.2,
+      borderColor: theme.surfaceBorder,
+      borderRadius: 18,
+      borderWidth: 1,
       maxHeight: '90%',
-      maxWidth: 440,
-      padding: 20,
+      maxWidth: 480,
+      padding: 16,
       width: '100%',
       shadowColor: theme.background,
       shadowOffset: { width: 0, height: 12 },
@@ -598,45 +597,41 @@ function createStyles(theme: ThemeTokens) {
       shadowRadius: 24,
       elevation: 10,
     },
-    sheetHandle: {
-      alignSelf: 'center',
-      backgroundColor: theme.surfaceBorder,
-      borderRadius: 3,
-      height: 4,
-      marginBottom: 14,
-      width: 38,
-    },
     modalHeader: {
       alignItems: 'flex-start',
+      borderBottomColor: theme.surfaceBorder,
+      borderBottomWidth: 1,
       flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: 16,
+      gap: 12,
+      paddingBottom: 10,
+      marginBottom: 10,
     },
     modalHeaderCopy: {
       flex: 1,
-      paddingRight: 12,
+      alignSelf: 'center',
     },
     title: {
       color: theme.text,
       fontSize: 22,
-      fontWeight: '800',
-      letterSpacing: -0.3,
+      fontWeight: '700',
+      textAlign: 'right',
     },
     subtitle: {
-      color: theme.textDim,
-      fontSize: 12.5,
-      lineHeight: 18,
+      color: theme.textMuted,
+      fontSize: 13,
+      lineHeight: 20,
       marginTop: 4,
+      textAlign: 'right',
     },
     closeButton: {
       alignItems: 'center',
       backgroundColor: theme.surfaceSoft,
       borderColor: theme.surfaceBorder,
-      borderRadius: 18,
+      borderRadius: 12,
       borderWidth: 1,
-      height: 44,
+      height: 48,
       justifyContent: 'center',
-      width: 44,
+      width: 48,
     },
     closeIcon: { color: theme.textMuted },
     categoryContainer: {
@@ -648,6 +643,8 @@ function createStyles(theme: ThemeTokens) {
       paddingVertical: 2,
     },
     categoryChip: {
+      justifyContent: 'center',
+      minHeight: 48,
       backgroundColor: theme.surfaceSoft,
       borderColor: theme.surfaceBorder,
       borderRadius: 16,
@@ -889,6 +886,8 @@ function createStyles(theme: ThemeTokens) {
       fontSize: 11,
     },
     resetStatsButton: {
+      justifyContent: 'center',
+      minHeight: 48,
       marginTop: 10,
       paddingHorizontal: 12,
       paddingVertical: 4,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Platform,
@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, LinearGradient, RadialGradient, Stop } from 'react-native-svg';
 
 import { getCycleText, toArabicDigits } from '../arabic';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -21,7 +21,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const VIEWBOX = 360;
 const CENTER = VIEWBOX / 2;
 const RADIUS = 157;
-const STROKE = 8;
+const STROKE = 3;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const BEAD_RADIUS = 139;
 const BEAD_SIZE = 7.2;
@@ -42,6 +42,10 @@ type Props = {
 
 export function CounterRing({ size, count, target, title, completion, effectsEnabled, disabled, guided, decorative, onPress }: Props) {
   const { theme } = useTheme();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const inactiveBeadId = `${uid}inactiveBeadSphere`;
+  const activeBeadId = decorative ? `${uid}activeBeadSphere` : 'activeBeadSphere';
+  const progressStrokeId = decorative ? `${uid}progressStroke` : 'progressStroke';
   const styles = useMemo(() => createStyles(theme), [theme]);
   const reduceMotion = useReducedMotion() !== false || !effectsEnabled;
   const { activeMilestone, intervalCount, progress } = guided
@@ -148,27 +152,22 @@ export function CounterRing({ size, count, target, title, completion, effectsEna
     <View style={[styles.container, { width: size, height: size }]}>
       <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}>
         <Defs>
-          <RadialGradient id="inactiveBeadSphere" cx="32%" cy="30%" r="68%">
+          <RadialGradient id={inactiveBeadId} cx="32%" cy="30%" r="68%">
             <Stop offset="0%" stopColor={theme.beadInactiveHighlight} />
             <Stop offset="55%" stopColor={theme.beadInactiveBase} />
             <Stop offset="100%" stopColor={theme.beadInactiveShadow} />
           </RadialGradient>
-          <RadialGradient id="activeBeadSphere" cx="30%" cy="28%" r="70%">
+          <RadialGradient id={activeBeadId} cx="30%" cy="28%" r="70%">
             <Stop offset="0%" stopColor={theme.beadActiveHighlight} />
             <Stop offset="46%" stopColor={theme.beadActiveBase} />
             <Stop offset="84%" stopColor={theme.beadActiveDeep} />
             <Stop offset="100%" stopColor={theme.beadActiveShadow} />
           </RadialGradient>
-          <LinearGradient id="progressStroke" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={progressStrokeId} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0%" stopColor={theme.warmBright} />
             <Stop offset="54%" stopColor={theme.warm} />
             <Stop offset="100%" stopColor={theme.warmDeep} />
           </LinearGradient>
-          <RadialGradient id="ringDiscShade" cx="50%" cy="44%" rx="58%" ry="58%">
-            <Stop offset="0%" stopColor={theme.surfaceElevated} />
-            <Stop offset="76%" stopColor={theme.ringInner} />
-            <Stop offset="100%" stopColor={theme.ringOuter} />
-          </RadialGradient>
         </Defs>
 
         <Circle
@@ -183,8 +182,8 @@ export function CounterRing({ size, count, target, title, completion, effectsEna
         <Circle
           cx={CENTER}
           cy={CENTER}
-          r={120}
-          fill="url(#ringDiscShade)"
+          r={124}
+          fill={theme.ringOuter}
           stroke={theme.surfaceBorder}
           strokeWidth={1.2}
         />
@@ -203,19 +202,7 @@ export function CounterRing({ size, count, target, title, completion, effectsEna
           cy={CENTER}
           r={RADIUS}
           fill="none"
-          stroke={theme.trackGlow}
-          strokeWidth={STROKE + 6}
-          strokeLinecap="round"
-          strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-          strokeDashoffset={progressDashOffset}
-          transform={`rotate(-90 ${CENTER} ${CENTER})`}
-        />
-        <AnimatedCircle
-          cx={CENTER}
-          cy={CENTER}
-          r={RADIUS}
-          fill="none"
-          stroke="url(#progressStroke)"
+          stroke={`url(#${progressStrokeId})`}
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
@@ -226,20 +213,11 @@ export function CounterRing({ size, count, target, title, completion, effectsEna
         <G>
           {beads.map((bead) => (
             <G key={bead.id} opacity={bead.isActive ? 1 : (theme.beadInactiveOpacity ?? 0.52)}>
-              {bead.isActive && (
-                <Circle
-                  cx={bead.bx}
-                  cy={bead.by}
-                  r={BEAD_SIZE + 2.4}
-                  fill={theme.warm}
-                  opacity={0.2}
-                />
-              )}
               <Circle
                 cx={bead.bx}
                 cy={bead.by}
                 r={BEAD_SIZE}
-                fill={bead.isActive ? 'url(#activeBeadSphere)' : 'url(#inactiveBeadSphere)'}
+                fill={bead.isActive ? `url(#${activeBeadId})` : `url(#${inactiveBeadId})`}
                 stroke={theme.beadOutline ?? (bead.isActive ? theme.warmBright : theme.accentMuted)}
                 strokeWidth={0.6}
               />
@@ -247,18 +225,7 @@ export function CounterRing({ size, count, target, title, completion, effectsEna
           ))}
         </G>
 
-        <G transform={`translate(${CENTER}, ${CENTER - BEAD_RADIUS})`}>
-          <Circle cx={0} cy={-BEAD_SIZE - 2} r={3} fill={theme.warmBright} />
-          <Path d="M -2,-8 L 0,-13 L 2,-8 Z" fill={theme.warm} stroke={theme.warmBright} strokeWidth={0.6} />
-        </G>
-
-        {progress > 0 && progress < 1 && (
-          <G>
-            <Circle cx={headX} cy={headY} r={7} fill={theme.warmBright} opacity={0.28} />
-            <Circle cx={headX} cy={headY} r={4.5} fill={theme.warmBright} />
-            <Circle cx={headX} cy={headY} r={2} fill={theme.text} />
-          </G>
-        )}
+        {progress > 0 && progress < 1 && <Circle cx={headX} cy={headY} r={3} fill={theme.warmBright} />}
       </Svg>
 
       <Animated.View
@@ -307,20 +274,30 @@ export function CounterRing({ size, count, target, title, completion, effectsEna
           onPress={handlePress}
           style={({ pressed }) => [
             styles.touchArea,
-            { width: size * 0.64, height: size * 0.64, borderRadius: size * 0.32 },
+            { width: size * 0.66, height: size * 0.66, borderRadius: size * 0.33 },
             pressed && styles.pressed,
           ]}
         >
-          <View pointerEvents="none" style={styles.cycleBadgeSlot}>
-            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.cyclePill}>
-              <View style={styles.cycleDot} />
-              <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.25} style={styles.cyclePillText}>{getCycleText(cycle)}</Text>
-            </View>
+          <View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={styles.cycleBadge}
+          >
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.25}
+              style={styles.cycleText}
+            >
+              {getCycleText(cycle)}
+            </Text>
           </View>
 
           {/* A bounded slot lets native auto-fit use both width and height. The
               numeral run stays untransformed so Android fallback glyphs are stable. */}
-          <View style={{ width: size * 0.64 - 18, height: '43%', top: '28%', position: 'absolute', direction: 'ltr' }}>
+          <View {...Platform.select({ web: { dir: 'ltr' } })}
+            style={{ width: size * 0.66 - 18, height: '43%', top: '24%', position: 'absolute', direction: Platform.OS === 'web' ? undefined : 'ltr' }}>
             <Text
               style={[
                 styles.countText,
@@ -340,7 +317,8 @@ export function CounterRing({ size, count, target, title, completion, effectsEna
           </Text>
 
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.completionSlot}>
-            <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3} style={styles.completeStatusText}>{completion ?? ' '}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}
+              style={[styles.actionText, completion && styles.completeStatusText]}>{completion ?? (countingDisabled ? ' ' : 'اضغط للتسبيح')}</Text>
           </View>
         </Pressable>
       </Animated.View>
@@ -361,8 +339,8 @@ function createStyles(theme: ThemeTokens) {
     },
     touchArea: {
       alignItems: 'center',
-      backgroundColor: theme.ringInner,
-      borderColor: theme.surfaceBorder,
+      backgroundColor: theme.surface,
+      borderColor: theme.warmBorder,
       borderWidth: 1,
       justifyContent: 'center',
       padding: 8,
@@ -375,43 +353,17 @@ function createStyles(theme: ThemeTokens) {
       borderWidth: 1.6,
       position: 'absolute',
     },
-    cycleBadgeSlot: {
+    cycleBadge: {
       position: 'absolute',
-      top: '8.5%',
-      left: 0,
-      right: 0,
+      top: '12%',
       alignItems: 'center',
       justifyContent: 'center',
-    },
-    cyclePill: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      alignSelf: 'center',
-      backgroundColor: theme.warmSurface,
-      borderColor: theme.warmBorder,
-      borderWidth: 1,
-      borderRadius: 999,
-      flexDirection: 'row',
-      gap: 5,
-      paddingHorizontal: 10,
-      paddingVertical: 3,
       maxWidth: '68%',
     },
-    cycleDot: {
-      backgroundColor: theme.warm,
-      borderRadius: 3,
-      height: 5,
-      width: 5,
-      flexShrink: 0,
-    },
-    cyclePillText: {
-      flexShrink: 1,
-      minWidth: 0,
+    cycleText: {
       textAlign: 'center',
-      textAlignVertical: 'center',
-      color: theme.warm,
-      fontSize: 11,
-      fontWeight: '700',
+      color: theme.textMuted,
+      fontSize: 12,
       includeFontPadding: false,
     },
     countText: {
@@ -423,11 +375,6 @@ function createStyles(theme: ThemeTokens) {
       writingDirection: 'ltr',
       textAlign: 'center',
       ...Platform.select({
-        ios: {
-          textShadowColor: theme.trackGlow,
-          textShadowOffset: { width: 0, height: 2 },
-          textShadowRadius: 9,
-        },
         android: { fontFamily: 'sans-serif' },
       }),
     },
@@ -436,7 +383,7 @@ function createStyles(theme: ThemeTokens) {
       fontSize: 14,
       fontWeight: '600',
       position: 'absolute',
-      bottom: '14%',
+      bottom: '19%',
       height: '13%',
       textAlignVertical: 'center',
       textAlign: 'center',
@@ -449,18 +396,19 @@ function createStyles(theme: ThemeTokens) {
     },
     completionSlot: {
       position: 'absolute',
-      bottom: '3%',
-      height: '9%',
-      width: '90%',
+      bottom: '8%',
+      height: '11%',
+      width: '74%',
       justifyContent: 'center',
     },
-    completeStatusText: {
+    actionText: {
       height: '100%',
       textAlign: 'center',
       textAlignVertical: 'center',
-      color: theme.success,
-      fontSize: 10.5,
-      fontWeight: '800',
+      color: theme.warm,
+      fontSize: 12,
+      fontWeight: '700',
     },
+    completeStatusText: { color: theme.success },
   });
 }

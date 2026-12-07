@@ -28,10 +28,7 @@ import { usePersistentState } from './src/hooks/usePersistentState';
 import {
   ChevronDownIcon,
   SettingsIcon,
-  RosetteClasp,
-  SparkleIcon,
 } from './src/components/Icons';
-import { IslamicGeometryBackground } from './src/components/IslamicGeometry';
 import {
   ConfirmModal,
   CustomTargetModal,
@@ -144,7 +141,6 @@ function CounterScreen() {
   const compactCounting = fitsCounting && availableHeight < 650;
   const ringSize = Math.round(Math.max(120, Math.min(width - 44,
     fitsCounting ? ringAreaHeight - 24 : availableHeight * 0.4, 350)));
-  const geometrySize = ringSize * 1.16;
   const canUndo = guided ? guided.overall > 0 : state.count > 0;
 
   const dispatchRoutine = (action: RoutineAction) => {
@@ -256,22 +252,21 @@ function CounterScreen() {
 
   return (
     <LinearGradient
-      colors={[theme.backgroundStart, theme.backgroundMid, theme.backgroundEnd]}
-      locations={[0, 0.52, 1]}
+      colors={[theme.backgroundMid, theme.backgroundEnd]}
       start={{ x: 0.5, y: 0 }}
       end={{ x: 0.5, y: 1 }}
       style={styles.screen}
     >
       <StatusBar style={theme.statusBarStyle} />
-      <View pointerEvents="none" style={styles.backgroundOrb} />
 
       {isLoaded && isThemeReady && routineReady && (
         <View
+          {...Platform.select({ web: { lang: 'ar' } })}
           aria-hidden={launchVisible}
           accessibilityElementsHidden={launchVisible}
           importantForAccessibility={launchVisible ? 'no-hide-descendants' : 'auto'}
           onLayout={() => setIsHomeLaidOut(true)}
-          style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+          style={[styles.root, !state.fullScreenTap && styles.workArea, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
         >
           <View
             aria-hidden={state.fullScreenTap}
@@ -279,7 +274,6 @@ function CounterScreen() {
             importantForAccessibility={state.fullScreenTap ? 'no-hide-descendants' : 'auto'}
             style={styles.topBar}
           >
-            <View style={styles.headerSpacer} />
             <View style={styles.titleSection}>
               <Text style={styles.appTitle} accessibilityRole="header">
                 ذِكْر
@@ -293,7 +287,7 @@ function CounterScreen() {
               onPress={() => setOpenModal('settings')}
               style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
             >
-              <SettingsIcon size={20} color={theme.warm} />
+              <SettingsIcon size={20} color={theme.textMuted} />
             </Pressable>
           </View>
 
@@ -314,7 +308,7 @@ function CounterScreen() {
                 <RoutineButton label="إعادة محاولة استعادة الورد" onPress={() => { void routinePersistence.retry(); }} />
               </View> : null}
               {guided ? <RoutineHeader progress={guided} onTap={handleIncrement} onUndo={handleUndo} /> : dhikr.phrase.length > 80 ? (
-                <View style={[styles.dhikrCard, { paddingVertical: 8, paddingHorizontal: 12 }]}>
+                <View style={styles.dhikrCard}>
                   <DhikrReader phrase={dhikr.phrase} title={dhikr.title} details={dhikr.virtue} testID="single-dhikr-phrase"
                     counter={{ value: `${toArabicDigits(state.count)} من ${toArabicDigits(activeMilestone)}`, canUndo, onTap: handleIncrement, onUndo: handleUndo }} />
                 </View>
@@ -325,40 +319,26 @@ function CounterScreen() {
                 onPress={() => setOpenModal('dhikrPicker')}
                 style={({ pressed }) => [styles.dhikrCard, pressed && styles.pressed]}
               >
-                <View style={styles.rosetteWrapper} pointerEvents="none">
-                  <RosetteClasp size={28} />
-                </View>
-
                 <View style={styles.dhikrCardTop}>
-                  <View style={styles.dhikrCategoryBadge}>
-                    <Text style={styles.dhikrCategoryText}>{dhikr.category}</Text>
-                  </View>
+                  <Text style={styles.dhikrCategoryText}>{dhikr.category}</Text>
                   <View style={styles.changeDhikrHint}>
                     <Text style={styles.changeDhikrText}>تغيير الذكر</Text>
                     <ChevronDownIcon size={13} color={theme.warm} />
                   </View>
                 </View>
 
-                <Text style={[styles.dhikrPhraseText, dhikr.phrase.length > 80 && styles.dhikrPhraseLong]}>
+                <Text textBreakStrategy="balanced" style={styles.dhikrPhraseText}>
                   {dhikr.phrase}
                 </Text>
 
                 {dhikr.virtue && !compactCounting ? (
-                  <View style={styles.virtueSnippet}>
-                    <SparkleIcon size={12} color={theme.warm} />
-                    <Text style={styles.virtueSnippetText} numberOfLines={1}>
-                      {dhikr.virtue}
-                    </Text>
-                  </View>
+                  <Text style={styles.virtueSnippetText} numberOfLines={1}>{dhikr.virtue}</Text>
                 ) : null}
               </Pressable>
               )}
 
               <View testID="ring-section" onLayout={event => setRingAreaHeight(event.nativeEvent.layout.height)}
                 style={[styles.ringSection, fitsCounting ? styles.flexRingSection : { height: ringSize + 28 }]}>
-                <View pointerEvents="none" style={styles.geometryWrapper}>
-                  <IslamicGeometryBackground size={geometrySize} opacity={0.72} />
-                </View>
                 <CounterRing
                   size={ringSize}
                   count={guided ? guided.stepCount : state.count}
@@ -385,6 +365,7 @@ function CounterScreen() {
                         key={target}
                         accessibilityRole="radio"
                         accessibilityLabel={`الهدف ${toArabicDigits(target)}`}
+                        aria-checked={isSelected}
                         accessibilityState={{ checked: isSelected }}
                         onPress={() => {
                           dispatchCounter({ type: 'setTarget', target });
@@ -411,6 +392,7 @@ function CounterScreen() {
                         ? 'هدف مخصص'
                         : `هدف مخصص، الحالي ${toArabicDigits(state.target)}`
                     }
+                    aria-checked={!isPresetTarget}
                     accessibilityState={{ checked: !isPresetTarget }}
                     onPress={() => setOpenModal('customTarget')}
                     style={({ pressed }) => [
@@ -590,67 +572,52 @@ function createStyles(theme: ThemeTokens) {
       zIndex: 50,
     },
     screen: {
+      alignItems: 'center',
       backgroundColor: theme.background,
       flex: 1,
+      justifyContent: 'center',
       overflow: 'hidden',
     },
-    backgroundOrb: {
-      backgroundColor: theme.accent,
-      borderRadius: 180,
-      height: 260,
-      opacity: 0.08,
-      position: 'absolute',
-      right: -120,
-      top: -100,
-      width: 260,
-    },
     root: {
-      direction: 'rtl',
+      direction: Platform.OS === 'web' ? undefined : 'rtl',
       flex: 1,
+      width: '100%',
+    },
+    workArea: {
+      ...Platform.select({ web: { maxHeight: 740 } }),
     },
     topBar: {
       alignItems: 'center',
+      alignSelf: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingHorizontal: 20,
-      paddingVertical: 9,
+      maxWidth: 516,
+      paddingHorizontal: 18,
+      paddingVertical: 8,
+      width: '100%',
       zIndex: 20,
-    },
-    headerSpacer: {
-      height: 42,
-      width: 42,
     },
     menuButton: {
       alignItems: 'center',
       backgroundColor: theme.surfaceSoft,
       borderColor: theme.surfaceBorder,
-      borderRadius: 21,
+      borderRadius: 14,
       borderWidth: 1,
-      height: 44,
+      height: 48,
       justifyContent: 'center',
-      width: 44,
+      width: 48,
     },
     titleSection: {
-      alignItems: 'center',
+      alignItems: 'flex-start',
     },
     appTitle: {
       color: theme.text,
-      fontSize: 26,
-      fontWeight: '800',
-      letterSpacing: -0.5,
-      ...Platform.select({
-        ios: {
-          textShadowColor: theme.warmSurface,
-          textShadowOffset: { width: 0, height: 2 },
-          textShadowRadius: 8,
-        },
-        android: {},
-      }),
+      fontSize: 25,
+      fontWeight: '700',
     },
     appSubtitle: {
-      color: theme.textDim,
-      fontSize: 10.5,
-      marginTop: 1,
+      color: theme.textMuted,
+      fontSize: 12,
     },
     fitContainer: { flex: 1 },
     fitContent: { flex: 1, minHeight: 0 },
@@ -661,51 +628,34 @@ function createStyles(theme: ThemeTokens) {
     },
     scrollContent: {
       alignItems: 'center',
+      alignSelf: 'center',
       flexGrow: 1,
-      gap: 9,
+      gap: 8,
+      maxWidth: 516,
       paddingHorizontal: 18,
-      paddingTop: 10,
+      paddingTop: 4,
       width: '100%',
     },
     dhikrCard: {
       backgroundColor: theme.surface,
-      borderColor: theme.warmBorder,
-      borderRadius: 22,
+      borderColor: theme.surfaceBorder,
+      borderRadius: 16,
       borderWidth: 1,
-      maxWidth: 440,
-      paddingBottom: 15,
-      paddingHorizontal: 17,
-      paddingTop: 17,
-      position: 'relative',
+      paddingHorizontal: 14,
+      paddingVertical: 10,
       width: '100%',
-      shadowColor: theme.background,
-      shadowOffset: { width: 0, height: 7 },
-      shadowOpacity: 0.28,
-      shadowRadius: 14,
-      elevation: 4,
       zIndex: 20,
-    },
-    rosetteWrapper: {
-      alignSelf: 'center',
-      position: 'absolute',
-      top: -14,
     },
     dhikrCardTop: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginBottom: 8,
-    },
-    dhikrCategoryBadge: {
-      backgroundColor: theme.warmSurface,
-      borderRadius: 12,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
+      gap: 8,
+      marginBottom: 4,
     },
     dhikrCategoryText: {
-      color: theme.warm,
-      fontSize: 11,
-      fontWeight: '700',
+      color: theme.textMuted,
+      fontSize: 12,
     },
     changeDhikrHint: {
       alignItems: 'center',
@@ -713,34 +663,25 @@ function createStyles(theme: ThemeTokens) {
       gap: 4,
     },
     changeDhikrText: {
-      color: theme.textDim,
-      fontSize: 11.5,
+      color: theme.warm,
+      fontSize: 12,
+      fontWeight: '600',
     },
     dhikrPhraseText: {
       color: theme.text,
-      fontSize: 20,
+      fontSize: 27,
       fontWeight: '700',
-      lineHeight: 32,
-      textAlign: 'center',
-    },
-    dhikrPhraseLong: {
-      fontSize: 15.5,
-      lineHeight: 25,
-    },
-    virtueSnippet: {
-      alignItems: 'center',
-      backgroundColor: theme.background,
-      borderRadius: 12,
-      flexDirection: 'row',
-      gap: 6,
-      marginTop: 10,
-      paddingHorizontal: 10,
-      paddingVertical: 6,
+      lineHeight: 42,
+      textAlign: 'right',
+      writingDirection: 'rtl',
+      ...Platform.select({ web: { textWrap: 'balance' } }),
     },
     virtueSnippetText: {
-      color: theme.textDim,
-      flex: 1,
-      fontSize: 11,
+      color: theme.textMuted,
+      fontSize: 12,
+      lineHeight: 20,
+      marginTop: 3,
+      textAlign: 'right',
     },
     ringSection: {
       alignItems: 'center',
@@ -748,13 +689,7 @@ function createStyles(theme: ThemeTokens) {
       marginVertical: 1,
       position: 'relative',
     },
-    geometryWrapper: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      position: 'absolute',
-    },
     targetSection: {
-      maxWidth: 440,
       width: '100%',
       zIndex: 20,
     },
@@ -771,8 +706,8 @@ function createStyles(theme: ThemeTokens) {
       fontWeight: '800',
     },
     targetHint: {
-      color: theme.textDim,
-      fontSize: 11,
+      color: theme.textMuted,
+      fontSize: 12,
     },
     targetsReflow: { flexWrap: 'wrap' },
     targetChipReflow: { flexBasis: '30%', minWidth: 84, flexGrow: 1, flexShrink: 1 },
@@ -785,10 +720,10 @@ function createStyles(theme: ThemeTokens) {
       alignItems: 'center',
       backgroundColor: theme.surfaceSoft,
       borderColor: theme.surfaceBorder,
-      borderRadius: 18,
+      borderRadius: 12,
       borderWidth: 1,
       flex: 1,
-      minHeight: 44,
+      minHeight: 48,
       paddingVertical: 8,
       justifyContent: 'center',
     },
@@ -809,13 +744,12 @@ function createStyles(theme: ThemeTokens) {
       fontWeight: '800',
     },
     privacyNote: {
-      color: theme.textFaint,
-      fontSize: 10.5,
+      color: theme.textMuted,
+      fontSize: 11,
       textAlign: 'center',
     },
     pressed: {
       opacity: 0.72,
-      transform: [{ scale: 0.98 }],
     },
   });
 }

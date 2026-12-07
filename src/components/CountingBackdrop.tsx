@@ -9,15 +9,13 @@ export function CountingBackdrop() {
   const { theme } = useTheme();
   return <View testID="free-tap-backdrop" pointerEvents="none" aria-hidden accessibilityElementsHidden
     importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
-    <LinearGradient colors={[theme.backgroundStart, theme.backgroundMid, theme.backgroundEnd]} style={StyleSheet.absoluteFill} />
-    <View style={{ position: 'absolute', right: -100, top: -80, width: 260, height: 260,
-      borderRadius: 130, backgroundColor: theme.accent, opacity: 0.06 }} />
+    <LinearGradient colors={[theme.backgroundMid, theme.backgroundEnd]} style={StyleSheet.absoluteFill} />
   </View>;
 }
 
 export function CountingGeometry({ size }: { size: number }) {
   return <View testID="free-tap-geometry" pointerEvents="none" aria-hidden accessibilityElementsHidden
     importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-    <IslamicGeometryBackground size={size} opacity={0.56} />
+    <IslamicGeometryBackground size={size} opacity={0.16} />
   </View>;
 }
