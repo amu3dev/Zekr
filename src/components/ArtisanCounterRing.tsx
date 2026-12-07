@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Platform,
@@ -11,7 +11,13 @@ import Svg, { Circle, Defs, G, LinearGradient, RadialGradient, Stop } from 'reac
 
 import { getCycleText, toArabicDigits } from '../arabic';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { getActiveBeadCount, getBeadCycle, TOTAL_BEADS } from '../beads';
+import {
+  getActiveBeadCount,
+  getBeadCycle,
+  getRingPoint,
+  MISBAHA_SEPARATOR_SLOTS,
+  TOTAL_BEADS,
+} from '../beads';
 import { getMilestoneProgress } from '../counter';
 import type { RoutineProgress } from '../routines';
 import { useTheme } from '../theme';
@@ -57,6 +63,11 @@ export function ArtisanCounterRing({
   onPress,
 }: Props) {
   const { theme } = useTheme();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const inactiveBeadId = `${uid}inactiveBeadSphere`;
+  const ringDiscId = `${uid}ringDiscShade`;
+  const activeBeadId = decorative ? `${uid}activeBeadSphere` : 'activeBeadSphere';
+  const progressStrokeId = decorative ? `${uid}progressStroke` : 'progressStroke';
   const styles = useMemo(() => createStyles(theme), [theme]);
   const reduceMotion = useReducedMotion() !== false || !effectsEnabled;
   const { activeMilestone, intervalCount, progress } = guided
@@ -139,11 +150,11 @@ export function ArtisanCounterRing({
 
   const activeBeads = getActiveBeadCount(count);
   const beads = Array.from({ length: TOTAL_BEADS }, (_, id) => {
-    const beadAngle = (id / TOTAL_BEADS) * 2 * Math.PI - Math.PI / 2;
+    const point = getRingPoint(id, TOTAL_BEADS, CENTER, BEAD_RADIUS);
     return {
       id,
-      bx: CENTER + BEAD_RADIUS * Math.cos(beadAngle),
-      by: CENTER + BEAD_RADIUS * Math.sin(beadAngle),
+      bx: point.x,
+      by: point.y,
       isActive: id < activeBeads,
     };
   });
@@ -159,13 +170,11 @@ export function ArtisanCounterRing({
   const headX = CENTER + RADIUS * Math.sin(angle);
   const headY = CENTER - RADIUS * Math.cos(angle);
 
-  // Calculate coordinates for separator markers at 11 and 22 beads
-  const angle11 = (11 / TOTAL_BEADS) * 2 * Math.PI - Math.PI / 2;
-  const angle22 = (22 / TOTAL_BEADS) * 2 * Math.PI - Math.PI / 2;
-  const sep11X = CENTER + BEAD_RADIUS * Math.cos(angle11);
-  const sep11Y = CENTER + BEAD_RADIUS * Math.sin(angle11);
-  const sep22X = CENTER + BEAD_RADIUS * Math.cos(angle22);
-  const sep22Y = CENTER + BEAD_RADIUS * Math.sin(angle22);
+  // Midpoint separator markers sit between beads 11↔12 and 22↔23.
+  const separators = MISBAHA_SEPARATOR_SLOTS.map((slot) => ({
+    slot,
+    ...getRingPoint(slot, TOTAL_BEADS, CENTER, BEAD_RADIUS),
+  }));
 
   const innerArchSize = size * 0.64;
 
@@ -173,23 +182,23 @@ export function ArtisanCounterRing({
     <View style={[styles.container, { width: size, height: size }]}>
       <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}>
         <Defs>
-          <RadialGradient id="inactiveBeadSphere" cx="32%" cy="30%" r="68%">
+          <RadialGradient id={inactiveBeadId} cx="32%" cy="30%" r="68%">
             <Stop offset="0%" stopColor={theme.beadInactiveHighlight} />
             <Stop offset="55%" stopColor={theme.beadInactiveBase} />
             <Stop offset="100%" stopColor={theme.beadInactiveShadow} />
           </RadialGradient>
-          <RadialGradient id="activeBeadSphere" cx="30%" cy="28%" r="70%">
+          <RadialGradient id={activeBeadId} cx="30%" cy="28%" r="70%">
             <Stop offset="0%" stopColor={theme.beadActiveHighlight} />
             <Stop offset="46%" stopColor={theme.beadActiveBase} />
             <Stop offset="84%" stopColor={theme.beadActiveDeep} />
             <Stop offset="100%" stopColor={theme.beadActiveShadow} />
           </RadialGradient>
-          <LinearGradient id="progressStroke" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={progressStrokeId} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0%" stopColor={theme.warmBright} />
             <Stop offset="54%" stopColor={theme.warm} />
             <Stop offset="100%" stopColor={theme.warmDeep} />
           </LinearGradient>
-          <RadialGradient id="ringDiscShade" cx="50%" cy="44%" rx="58%" ry="58%">
+          <RadialGradient id={ringDiscId} cx="50%" cy="44%" rx="58%" ry="58%">
             <Stop offset="0%" stopColor={theme.surfaceElevated} />
             <Stop offset="76%" stopColor={theme.ringInner} />
             <Stop offset="100%" stopColor={theme.ringOuter} />
@@ -211,7 +220,7 @@ export function ArtisanCounterRing({
           cx={CENTER}
           cy={CENTER}
           r={120}
-          fill="url(#ringDiscShade)"
+          fill={`url(#${ringDiscId})`}
           stroke={theme.surfaceBorder}
           strokeWidth={1.2}
         />
@@ -243,7 +252,7 @@ export function ArtisanCounterRing({
           cy={CENTER}
           r={RADIUS}
           fill="none"
-          stroke="url(#progressStroke)"
+          stroke={`url(#${progressStrokeId})`}
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
@@ -268,7 +277,7 @@ export function ArtisanCounterRing({
                 cx={bead.bx}
                 cy={bead.by}
                 r={BEAD_SIZE}
-                fill={bead.isActive ? 'url(#activeBeadSphere)' : 'url(#inactiveBeadSphere)'}
+                fill={bead.isActive ? `url(#${activeBeadId})` : `url(#${inactiveBeadId})`}
                 stroke={theme.beadOutline ?? (bead.isActive ? theme.warmBright : theme.accentMuted)}
                 strokeWidth={0.6}
               />
@@ -276,12 +285,18 @@ export function ArtisanCounterRing({
           ))}
         </G>
 
-        {/* Artisan Separator Discs at 11 and 22 */}
-        <MisbahaSeparatorMarker cx={sep11X} cy={sep11Y} radius={BEAD_SIZE * 0.9} theme={theme} />
-        <MisbahaSeparatorMarker cx={sep22X} cy={sep22Y} radius={BEAD_SIZE * 0.9} theme={theme} />
+        {/* Artisan Separator Discs between 11↔12 and 22↔23 */}
+        {separators.map(({ slot, x, y }) => (
+          <MisbahaSeparatorMarker key={slot} cx={x} cy={y} radius={3} theme={theme} />
+        ))}
 
-        {/* Andalusian Minaret Finial & Tassel at Top */}
-        <AndalusianMinaretFinial cx={CENTER} cy={CENTER - BEAD_RADIUS} theme={theme} size={30} />
+        {/* Andalusian Minaret Finial anchored cleanly above bead 0 */}
+        <AndalusianMinaretFinial
+          cx={CENTER}
+          cy={CENTER - BEAD_RADIUS - BEAD_SIZE - 8}
+          theme={theme}
+          size={24}
+        />
 
         {/* Progress Leading Head Indicator */}
         {progress > 0 && progress < 1 && (

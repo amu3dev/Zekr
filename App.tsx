@@ -53,8 +53,9 @@ import {
 import { ThemeProvider } from './src/ThemeProvider';
 import { useTheme } from './src/theme';
 import type { ThemeTokens } from './src/theme';
-import { counterPersistence, routinePersistence, themePersistence } from './src/storage';
+import { counterPersistence, routinePersistence, themePersistence, visualStylePersistence } from './src/storage';
 import { getRoutineProgress, routineReducer, type RoutineAction } from './src/routines';
+import type { VisualStyle } from './src/visualStyle';
 
 // Keep the native Midnight Sapphire launch identity in place until both the
 // persisted theme and the counter state are ready to render the first frame.
@@ -94,21 +95,33 @@ function CounterScreen() {
   const [ringAreaHeight, setRingAreaHeight] = useState(300);
   const { value: state, hydration, saveStatus } = usePersistentState(counterPersistence);
   const { value: routineState, hydration: routineHydration, saveStatus: routineSaveStatus } = usePersistentState(routinePersistence);
+  const {
+    value: visualStyle,
+    hydration: visualStyleHydration,
+    saveStatus: visualStyleSaveStatus,
+  } = usePersistentState(visualStylePersistence);
   const [catalogVisible, setCatalogVisible] = useState(false);
   const [pendingRoutine, setPendingRoutine] = useState<RoutineAction | null>(null);
   const routineReady = routineHydration !== 'loading';
+  const visualStyleReady = visualStyleHydration !== 'loading';
   const guided = routineHydration === 'ready' && routineState.inRoutine && routineState.session
     ? getRoutineProgress(routineState.session) : undefined;
   const isLoaded = hydration === 'ready';
   const hasHydrationError = hydration === 'error' || themeHydration === 'error';
-  const hasSaveError = saveStatus === 'error' || themeSaveStatus === 'error' || routineSaveStatus === 'error';
+  const hasSaveError =
+    saveStatus === 'error' ||
+    themeSaveStatus === 'error' ||
+    routineSaveStatus === 'error' ||
+    visualStyleSaveStatus === 'error';
   const [isRecoveryLaidOut, setIsRecoveryLaidOut] = useState(false);
   const [isHomeLaidOut, setIsHomeLaidOut] = useState(false);
   const [launchVisible, setLaunchVisible] = useState(true);
   const finishLaunch = useCallback(() => setLaunchVisible(false), []);
   const nativeHidden = useRef(false);
   const [openModal, setOpenModal] = useState<OpenModal>(null);
-  const [visualStyle, setVisualStyle] = useState<'sanctuary' | 'classic'>('sanctuary');
+  const setVisualStyle = useCallback((nextStyle: VisualStyle) => {
+    visualStylePersistence.update(() => nextStyle);
+  }, []);
   const [pendingDhikr, setPendingDhikr] = useState<DhikrOption | null>(null);
   const mainScroll = useRef<ScrollView>(null);
 
@@ -128,17 +141,18 @@ function CounterScreen() {
   }, [completion]);
 
   useEffect(() => {
-    const canShowHome = isLoaded && isThemeReady && routineReady && isHomeLaidOut;
+    const canShowHome = isLoaded && isThemeReady && routineReady && visualStyleReady && isHomeLaidOut;
     if ((canShowHome || (hasHydrationError && isRecoveryLaidOut)) && !nativeHidden.current) {
       nativeHidden.current = true;
       SplashScreen.hideAsync().catch(() => undefined);
     }
-  }, [isHomeLaidOut, isLoaded, isThemeReady, routineReady, hasHydrationError, isRecoveryLaidOut]);
+  }, [isHomeLaidOut, isLoaded, isThemeReady, routineReady, visualStyleReady, hasHydrationError, isRecoveryLaidOut]);
 
   const retryStorage = useCallback(() => {
     void counterPersistence.retry();
     void themePersistence.retry();
     void routinePersistence.retry();
+    void visualStylePersistence.retry();
   }, []);
 
   const dhikr = getDhikr(state.dhikrId);
@@ -271,7 +285,7 @@ function CounterScreen() {
       <View pointerEvents="none" style={styles.backgroundOrb} />
       {visualStyle === 'sanctuary' && <SanctuaryAtmosphere width={width} height={height} />}
 
-      {isLoaded && isThemeReady && routineReady && (
+      {isLoaded && isThemeReady && routineReady && visualStyleReady && (
         <View
           aria-hidden={launchVisible}
           accessibilityElementsHidden={launchVisible}
@@ -288,12 +302,18 @@ function CounterScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={visualStyle === 'sanctuary' ? 'التبديل إلى النمط الكلاسيكي' : 'التبديل إلى نمط المحراب والمسبحة'}
+              accessibilityState={{ disabled: visualStyleHydration !== 'ready' }}
+              disabled={visualStyleHydration !== 'ready'}
               hitSlop={8}
               onPress={() => {
-                setVisualStyle(v => v === 'sanctuary' ? 'classic' : 'sanctuary');
+                setVisualStyle(visualStyle === 'sanctuary' ? 'classic' : 'sanctuary');
                 playHaptic('tap', state.hapticsEnabled);
               }}
-              style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.menuButton,
+                visualStyleHydration !== 'ready' && { opacity: 0.5 },
+                pressed && styles.pressed,
+              ]}
             >
               <SparkleIcon size={18} color={visualStyle === 'sanctuary' ? theme.warm : theme.textMuted} />
             </Pressable>
@@ -535,11 +555,14 @@ function CounterScreen() {
         totalSessionCount={Math.min(Number.MAX_SAFE_INTEGER, state.totalSessionCount + routineState.totalRecorded)}
         statisticsIncomplete={routineHydration !== 'ready'}
         visualStyle={visualStyle}
+        visualStyleDisabled={visualStyleHydration !== 'ready'}
+        visualStyleError={visualStyleHydration === 'error' || visualStyleSaveStatus === 'error'}
         onClose={() => setOpenModal(null)}
         onToggleHaptics={(enabled) => dispatchCounter({ type: 'setHaptics', enabled })}
         onToggleVisualEffects={(enabled) => dispatchCounter({ type: 'setVisualEffects', enabled })}
         onToggleFullScreenTap={(enabled) => dispatchCounter({ type: 'setFullScreenTap', enabled })}
         onToggleVisualStyle={setVisualStyle}
+        onRetryVisualStyle={() => { void visualStylePersistence.retry(); }}
         onResetStats={() => setOpenModal('resetStatsConfirm')}
       />
 
@@ -589,7 +612,7 @@ function CounterScreen() {
       />
       {launchVisible && !hasHydrationError && (
         <LaunchExperience
-          ready={isLoaded && isThemeReady && routineReady && isHomeLaidOut}
+          ready={isLoaded && isThemeReady && routineReady && visualStyleReady && isHomeLaidOut}
           onFinish={finishLaunch}
         />
       )}

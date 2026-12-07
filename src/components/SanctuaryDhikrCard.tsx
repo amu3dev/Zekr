@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import {
   Platform,
   Pressable,
@@ -22,6 +22,8 @@ interface Props {
 
 export function SanctuaryDhikrCard({ dhikr, compact, onPress }: Props) {
   const { theme } = useTheme();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const crestGoldId = `${uid}crestGold`;
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
@@ -32,10 +34,15 @@ export function SanctuaryDhikrCard({ dhikr, compact, onPress }: Props) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       {/* Top Architectural Arched Crest */}
-      <View style={styles.crestWrapper} pointerEvents="none">
+      <View
+        style={styles.crestWrapper}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <Svg width={120} height={20} viewBox="0 0 120 20">
           <Defs>
-            <LinearGradient id="crestGold" x1="0" y1="0" x2="1" y2="0">
+            <LinearGradient id={crestGoldId} x1="0" y1="0" x2="1" y2="0">
               <Stop offset="0%" stopColor={theme.warmDeep} stopOpacity="0" />
               <Stop offset="30%" stopColor={theme.warm} stopOpacity="0.8" />
               <Stop offset="50%" stopColor={theme.warmBright} stopOpacity="1" />
@@ -47,7 +54,7 @@ export function SanctuaryDhikrCard({ dhikr, compact, onPress }: Props) {
           <Path
             d="M 10 18 Q 35 18 45 10 Q 55 2 60 2 Q 65 2 75 10 Q 85 18 110 18"
             fill="none"
-            stroke="url(#crestGold)"
+            stroke={`url(#${crestGoldId})`}
             strokeWidth={1.4}
           />
         </Svg>
@@ -57,10 +64,20 @@ export function SanctuaryDhikrCard({ dhikr, compact, onPress }: Props) {
       </View>
 
       {/* Four Ornamental Arabesque Corners */}
-      <View style={styles.cornerTopLeft} pointerEvents="none">
+      <View
+        style={styles.cornerTopLeft}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <ArabesqueCorner size={28} color={theme.warmBorder} accentColor={theme.warmBright} />
       </View>
-      <View style={styles.cornerTopRight} pointerEvents="none">
+      <View
+        style={styles.cornerTopRight}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <ArabesqueCorner
           size={28}
           color={theme.warmBorder}
@@ -68,7 +85,12 @@ export function SanctuaryDhikrCard({ dhikr, compact, onPress }: Props) {
           style={{ transform: [{ scaleX: -1 }] }}
         />
       </View>
-      <View style={styles.cornerBottomLeft} pointerEvents="none">
+      <View
+        style={styles.cornerBottomLeft}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <ArabesqueCorner
           size={28}
           color={theme.warmBorder}
@@ -76,7 +98,12 @@ export function SanctuaryDhikrCard({ dhikr, compact, onPress }: Props) {
           style={{ transform: [{ scaleY: -1 }] }}
         />
       </View>
-      <View style={styles.cornerBottomRight} pointerEvents="none">
+      <View
+        style={styles.cornerBottomRight}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <ArabesqueCorner
           size={28}
           color={theme.warmBorder}

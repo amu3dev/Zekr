@@ -17,6 +17,7 @@ import { formatArabicNumber, normalizeDigits, toArabicDigits } from '../arabic';
 import { DHIKR_OPTIONS, DhikrOption, isValidTarget, MAX_TARGET, MIN_TARGET } from '../counter';
 import { THEME_OPTIONS, useTheme } from '../theme';
 import type { ThemeTokens } from '../theme';
+import type { VisualStyle } from '../visualStyle';
 import { BookIcon, CheckIcon, ChevronDownIcon, CloseIcon, FullScreenIcon, SparkleIcon, VibrateIcon } from './Icons';
 import { CurrentThemeCard, ThemeGallery } from './ThemeGallery';
 import { StorageSaveNotice } from './StorageNotice';
@@ -358,12 +359,15 @@ type SettingsProps = {
   fullScreenTap: boolean;
   totalSessionCount: number;
   statisticsIncomplete?: boolean;
-  visualStyle?: "sanctuary" | "classic";
+  visualStyle?: VisualStyle;
+  visualStyleDisabled?: boolean;
+  visualStyleError?: boolean;
   onClose: () => void;
   onToggleHaptics: (enabled: boolean) => void;
   onToggleVisualEffects: (enabled: boolean) => void;
   onToggleFullScreenTap: (enabled: boolean) => void;
-  onToggleVisualStyle?: (style: "sanctuary" | "classic") => void;
+  onToggleVisualStyle?: (style: VisualStyle) => void;
+  onRetryVisualStyle?: () => void;
   onResetStats: () => void;
 };
 
@@ -374,12 +378,15 @@ export function SettingsModal({
   fullScreenTap,
   totalSessionCount,
   statisticsIncomplete = false,
-  visualStyle = "sanctuary",
+  visualStyle = 'sanctuary',
+  visualStyleDisabled = false,
+  visualStyleError = false,
   onClose,
   onToggleHaptics,
   onToggleVisualEffects,
   onToggleFullScreenTap,
   onToggleVisualStyle,
+  onRetryVisualStyle,
   onResetStats,
 }: SettingsProps) {
   const styles = useModalStyles();
@@ -411,22 +418,25 @@ export function SettingsModal({
             <Text style={styles.sectionTitle}>النمط البصري</Text>
             <Text style={styles.sectionHint}>طراز واجهة التطبيق</Text>
           </View>
-          <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: visualStyleError ? 8 : 14 }}>
             <Pressable
               accessibilityRole="radio"
               accessibilityLabel="نمط المحراب والمسبحة"
-              accessibilityState={{ checked: visualStyle === "sanctuary" }}
-              onPress={() => onToggleVisualStyle?.("sanctuary")}
+              aria-checked={visualStyle === 'sanctuary'}
+              accessibilityState={{ checked: visualStyle === 'sanctuary', disabled: visualStyleDisabled }}
+              disabled={visualStyleDisabled}
+              onPress={() => onToggleVisualStyle?.('sanctuary')}
               style={[
                 styles.categoryChip,
-                visualStyle === "sanctuary" && styles.categoryChipSelected,
-                { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 10 },
+                visualStyle === 'sanctuary' && styles.categoryChipSelected,
+                { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
+                visualStyleDisabled && { opacity: 0.5 },
               ]}
             >
               <Text
                 style={[
                   styles.categoryChipText,
-                  visualStyle === "sanctuary" && styles.categoryChipTextSelected,
+                  visualStyle === 'sanctuary' && styles.categoryChipTextSelected,
                 ]}
               >
                 المحراب والمسبحة
@@ -435,24 +445,37 @@ export function SettingsModal({
             <Pressable
               accessibilityRole="radio"
               accessibilityLabel="النمط الكلاسيكي"
-              accessibilityState={{ checked: visualStyle === "classic" }}
-              onPress={() => onToggleVisualStyle?.("classic")}
+              aria-checked={visualStyle === 'classic'}
+              accessibilityState={{ checked: visualStyle === 'classic', disabled: visualStyleDisabled }}
+              disabled={visualStyleDisabled}
+              onPress={() => onToggleVisualStyle?.('classic')}
               style={[
                 styles.categoryChip,
-                visualStyle === "classic" && styles.categoryChipSelected,
-                { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 10 },
+                visualStyle === 'classic' && styles.categoryChipSelected,
+                { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
+                visualStyleDisabled && { opacity: 0.5 },
               ]}
             >
               <Text
                 style={[
                   styles.categoryChipText,
-                  visualStyle === "classic" && styles.categoryChipTextSelected,
+                  visualStyle === 'classic' && styles.categoryChipTextSelected,
                 ]}
               >
                 النمط الكلاسيكي
               </Text>
             </Pressable>
           </View>
+          {visualStyleError && onRetryVisualStyle ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="تعذر حفظ النمط البصري — إعادة المحاولة"
+              onPress={onRetryVisualStyle}
+              style={{ minHeight: 44, justifyContent: 'center', marginBottom: 10 }}
+            >
+              <Text style={styles.errorText}>تعذر استعادة أو حفظ النمط البصري — إعادة المحاولة</Text>
+            </Pressable>
+          ) : null}
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>المظهر</Text>
             <Text style={styles.sectionHint}>يتغير فورًا</Text>

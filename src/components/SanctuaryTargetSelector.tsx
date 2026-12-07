@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -46,6 +46,7 @@ export function SanctuaryTargetSelector({
               key={target}
               accessibilityRole="radio"
               accessibilityLabel={`الهدف ${toArabicDigits(target)}`}
+              aria-checked={isSelected}
               accessibilityState={{ checked: isSelected }}
               onPress={() => onSelectTarget(target)}
               style={({ pressed }) => [
@@ -77,6 +78,7 @@ export function SanctuaryTargetSelector({
               ? 'هدف مخصص'
               : `هدف مخصص، الحالي ${toArabicDigits(currentTarget)}`
           }
+          aria-checked={!isPresetTarget}
           accessibilityState={{ checked: !isPresetTarget }}
           onPress={onOpenCustomModal}
           style={({ pressed }) => [

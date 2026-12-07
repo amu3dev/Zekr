@@ -5,10 +5,12 @@ import { PersistentState } from './persistence';
 import { DEFAULT_READING, parseReadingPreferences, type ReadingPreferences } from './smartReading';
 import { initialRoutineState, parseRoutineState, type RoutineState } from './routines';
 import { DEFAULT_THEME_ID, isThemeId, type ThemeId } from './theme';
+import { DEFAULT_VISUAL_STYLE, isVisualStyle, type VisualStyle } from './visualStyle';
 
 const STORAGE_KEY = '@dhikr/counter-state/v1';
 const THEME_STORAGE_KEY = '@dhikr/theme/v1';
 const ROUTINE_STORAGE_KEY = '@dhikr/routines/v1';
+const VISUAL_STYLE_STORAGE_KEY = '@dhikr/visual-style/v1';
 
 /** Native getItem collapses an existing empty string to null. Confirm absence
  * before allowing defaults; unreadable data and uncertain existence fail closed.
@@ -106,4 +108,22 @@ export async function saveReadingPreferences(value: ReadingPreferences): Promise
 }
 export const readingPersistence = new PersistentState({
   initialValue: DEFAULT_READING, read: loadReadingPreferences, write: saveReadingPreferences, intervalMs: 0,
+});
+
+export async function loadVisualStylePreference(): Promise<VisualStyle | null> {
+  const stored = await loadStoredValue(VISUAL_STYLE_STORAGE_KEY);
+  if (stored === null) return null;
+  if (!isVisualStyle(stored)) throw new Error('Invalid saved visual style');
+  return stored;
+}
+
+export async function saveVisualStylePreference(style: VisualStyle): Promise<void> {
+  await AsyncStorage.setItem(VISUAL_STYLE_STORAGE_KEY, style);
+}
+
+export const visualStylePersistence = new PersistentState({
+  initialValue: DEFAULT_VISUAL_STYLE,
+  read: loadVisualStylePreference,
+  write: saveVisualStylePreference,
+  intervalMs: 0,
 });

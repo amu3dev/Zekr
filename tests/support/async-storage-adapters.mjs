@@ -8,6 +8,7 @@ import * as persistence from '../../src/persistence.ts';
 import * as theme from '../../src/theme.ts';
 import * as routines from '../../src/routines.ts';
 import * as smartReading from '../../src/smartReading.ts';
+import * as visualStyle from '../../src/visualStyle.ts';
 
 const require = createRequire(import.meta.url);
 const packageRoot = fileURLToPath(new URL('../../node_modules/@react-native-async-storage/async-storage/', import.meta.url));
@@ -74,6 +75,7 @@ export function adapterFixture(platform, entries = []) {
   const storage = evaluateCommonJS(storageFile, {
     '@react-native-async-storage/async-storage': { __esModule: true, default: adapter },
     './counter': counter, './persistence': persistence, './theme': theme, './routines': routines, './smartReading': smartReading,
+    './visualStyle': visualStyle,
   }, {}, source);
   return { adapter, storage, disk, calls, faults };
 }

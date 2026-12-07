@@ -1,4 +1,4 @@
-import React from 'react';
+import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, {
   Circle,
@@ -20,23 +20,33 @@ export function SanctuaryAtmosphere({
   height: number;
 }) {
   const { theme } = useTheme();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const domeApexAuraId = `${uid}domeApexAura`;
+  const ringBackAuraId = `${uid}ringBackAura`;
+  const sanctuaryPillarsId = `${uid}sanctuaryPillars`;
   const cx = width / 2;
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      pointerEvents="none"
+      aria-hidden
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={StyleSheet.absoluteFill}
+    >
       <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         <Defs>
-          <RadialGradient id="domeApexAura" cx="50%" cy="18%" rx="50%" ry="35%">
+          <RadialGradient id={domeApexAuraId} cx="50%" cy="18%" rx="50%" ry="35%">
             <Stop offset="0%" stopColor={theme.warmBright} stopOpacity="0.14" />
             <Stop offset="50%" stopColor={theme.accent} stopOpacity="0.08" />
             <Stop offset="100%" stopColor={theme.background} stopOpacity="0" />
           </RadialGradient>
-          <RadialGradient id="ringBackAura" cx="50%" cy="52%" rx="48%" ry="38%">
+          <RadialGradient id={ringBackAuraId} cx="50%" cy="52%" rx="48%" ry="38%">
             <Stop offset="0%" stopColor={theme.accentBright} stopOpacity="0.16" />
             <Stop offset="60%" stopColor={theme.accent} stopOpacity="0.06" />
             <Stop offset="100%" stopColor={theme.background} stopOpacity="0" />
           </RadialGradient>
-          <LinearGradient id="sanctuaryPillars" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={sanctuaryPillarsId} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0%" stopColor={theme.warmBorder} stopOpacity="0" />
             <Stop offset="30%" stopColor={theme.warmBorder} stopOpacity="0.22" />
             <Stop offset="80%" stopColor={theme.surfaceBorder} stopOpacity="0.12" />
@@ -45,24 +55,24 @@ export function SanctuaryAtmosphere({
         </Defs>
 
         {/* Top Spiritual Glow */}
-        <Circle cx={cx} cy={height * 0.18} r={width * 0.55} fill="url(#domeApexAura)" />
+        <Circle cx={cx} cy={height * 0.18} r={width * 0.55} fill={`url(#${domeApexAuraId})`} />
 
         {/* Counter Area Central Glow */}
-        <Circle cx={cx} cy={height * 0.52} r={width * 0.52} fill="url(#ringBackAura)" />
+        <Circle cx={cx} cy={height * 0.52} r={width * 0.52} fill={`url(#${ringBackAuraId})`} />
 
         {/* Architectural Sanctuary Side Ribs / Arch outlines */}
         <G opacity={0.4}>
           <Path
             d={`M ${width * 0.08} ${height} L ${width * 0.08} ${height * 0.35} Q ${cx} ${height * 0.12} ${width * 0.92} ${height * 0.35} L ${width * 0.92} ${height}`}
             fill="none"
-            stroke="url(#sanctuaryPillars)"
+            stroke={`url(#${sanctuaryPillarsId})`}
             strokeWidth={1}
             strokeDasharray="4 6"
           />
           <Path
             d={`M ${width * 0.14} ${height} L ${width * 0.14} ${height * 0.38} Q ${cx} ${height * 0.17} ${width * 0.86} ${height * 0.38} L ${width * 0.86} ${height}`}
             fill="none"
-            stroke="url(#sanctuaryPillars)"
+            stroke={`url(#${sanctuaryPillarsId})`}
             strokeWidth={0.8}
             opacity={0.6}
           />

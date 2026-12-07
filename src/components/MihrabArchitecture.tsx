@@ -1,4 +1,5 @@
-import React from 'react';
+import { useId } from 'react';
+import { type StyleProp, type ViewStyle } from 'react-native';
 import Svg, {
   Circle,
   Defs,
@@ -20,7 +21,7 @@ interface CornerProps {
   size: number;
   color: string;
   accentColor?: string;
-  style?: any;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -87,7 +88,7 @@ export function MisbahaSeparatorMarker({
       <Circle
         cx={cx}
         cy={cy}
-        r={radius + 3.5}
+        r={radius + 2.0}
         fill={theme.warm}
         opacity={0.25}
       />
@@ -95,7 +96,7 @@ export function MisbahaSeparatorMarker({
       <Circle
         cx={cx}
         cy={cy}
-        r={radius + 1.2}
+        r={radius + 0.8}
         fill={theme.warmDeep}
         stroke={theme.warmBright}
         strokeWidth={0.8}
@@ -109,7 +110,7 @@ export function MisbahaSeparatorMarker({
       />
       {/* 4 cardinal filigree teeth */}
       <Path
-        d={`M ${cx - radius - 2.5} ${cy} L ${cx + radius + 2.5} ${cy} M ${cx} ${cy - radius - 2.5} L ${cx} ${cy + radius + 2.5}`}
+        d={`M ${cx - radius - 1.6} ${cy} L ${cx + radius + 1.6} ${cy} M ${cx} ${cy - radius - 1.6} L ${cx} ${cy + radius + 1.6}`}
         stroke={theme.warmBright}
         strokeWidth={0.9}
         strokeLinecap="round"
@@ -119,7 +120,7 @@ export function MisbahaSeparatorMarker({
         cx={cx - 0.7}
         cy={cy - 0.7}
         r={radius * 0.25}
-        fill="#FFFFFF"
+        fill={theme.beadActiveHighlight}
       />
     </G>
   );
@@ -140,11 +141,13 @@ export function AndalusianMinaretFinial({
   theme: ThemeTokens;
   size?: number;
 }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const finialGoldId = `${uid}finialGold`;
   const s = size / 28;
   return (
     <G transform={`translate(${cx}, ${cy})`}>
       <Defs>
-        <LinearGradient id="finialGold" x1="0" y1="0" x2="0" y2="1">
+        <LinearGradient id={finialGoldId} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0%" stopColor={theme.warmBright} />
           <Stop offset="50%" stopColor={theme.warm} />
           <Stop offset="100%" stopColor={theme.warmDeep} />
@@ -152,12 +155,12 @@ export function AndalusianMinaretFinial({
       </Defs>
 
       {/* Base ring collar connecting to bead strand */}
-      <Circle cx={0} cy={2 * s} r={3.6 * s} fill="url(#finialGold)" stroke={theme.warmBright} strokeWidth={0.6 * s} />
+      <Circle cx={0} cy={1.6 * s} r={3.2 * s} fill={`url(#${finialGoldId})`} stroke={theme.warmBright} strokeWidth={0.6 * s} />
 
       {/* Main architectural minaret tower */}
       <Path
         d={`M ${-4 * s} ${-3 * s} L ${4 * s} ${-3 * s} L ${3 * s} ${-10 * s} L ${-3 * s} ${-10 * s} Z`}
-        fill="url(#finialGold)"
+        fill={`url(#${finialGoldId})`}
         stroke={theme.warmBright}
         strokeWidth={0.6 * s}
       />
@@ -179,7 +182,7 @@ export function AndalusianMinaretFinial({
       {/* Pointed dome */}
       <Path
         d={`M ${-3.5 * s} ${-12 * s} Q 0 ${-20 * s} ${3.5 * s} ${-12 * s} Z`}
-        fill="url(#finialGold)"
+        fill={`url(#${finialGoldId})`}
         stroke={theme.warmBright}
         strokeWidth={0.5 * s}
       />
@@ -196,16 +199,15 @@ export function AndalusianMinaretFinial({
         fill={theme.warmBright}
       />
 
-      {/* Flowing Silk Tassels dangling downwards */}
+      {/* Short tassel terminating cleanly above bead 0 */}
       <Path
-        d={`M ${-2 * s} ${6 * s} Q ${-4 * s} ${14 * s} ${-2.5 * s} ${20 * s} M 0 ${6 * s} L 0 ${22 * s} M ${2 * s} ${6 * s} Q ${4 * s} ${14 * s} ${2.5 * s} ${20 * s}`}
+        d={`M ${-1.4 * s} ${3.2 * s} L ${-2 * s} ${5.2 * s} M 0 ${3.2 * s} L 0 ${5.6 * s} M ${1.4 * s} ${3.2 * s} L ${2 * s} ${5.2 * s}`}
         stroke={theme.warm}
-        strokeWidth={0.9 * s}
+        strokeWidth={0.8 * s}
         strokeLinecap="round"
-        opacity={0.8}
+        opacity={0.85}
       />
-      {/* Tassel bead weight */}
-      <Circle cx={0} cy={23 * s} r={1.6 * s} fill={theme.warmBright} />
+      <Circle cx={0} cy={6.2 * s} r={1.2 * s} fill={theme.warmBright} />
     </G>
   );
 }
@@ -223,6 +225,9 @@ export function InnerMihrabArch({
   height: number;
   theme: ThemeTokens;
 }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const glowId = `${uid}mihrabSanctuaryGlow`;
+  const borderId = `${uid}mihrabBorderGold`;
   const w = width;
   const h = height;
   const cx = w / 2;
@@ -250,13 +255,13 @@ export function InnerMihrabArch({
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: 'absolute' }}>
       <Defs>
-        <RadialGradient id="mihrabSanctuaryGlow" cx="50%" cy="40%" rx="60%" ry="60%">
+        <RadialGradient id={glowId} cx="50%" cy="40%" rx="60%" ry="60%">
           <Stop offset="0%" stopColor={theme.warmBright} stopOpacity="0.14" />
           <Stop offset="55%" stopColor={theme.surfaceElevated} stopOpacity="0.8" />
           <Stop offset="85%" stopColor={theme.ringInner} stopOpacity="0.95" />
           <Stop offset="100%" stopColor={theme.ringOuter} stopOpacity="1" />
         </RadialGradient>
-        <LinearGradient id="mihrabBorderGold" x1="0" y1="0" x2="0" y2="1">
+        <LinearGradient id={borderId} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0%" stopColor={theme.warmBright} stopOpacity="0.9" />
           <Stop offset="45%" stopColor={theme.warm} stopOpacity="0.6" />
           <Stop offset="100%" stopColor={theme.warmDeep} stopOpacity="0.3" />
@@ -266,8 +271,8 @@ export function InnerMihrabArch({
       {/* Outer mihrab shape with sanctuary gradient */}
       <Path
         d={archPath}
-        fill="url(#mihrabSanctuaryGlow)"
-        stroke="url(#mihrabBorderGold)"
+        fill={`url(#${glowId})`}
+        stroke={`url(#${borderId})`}
         strokeWidth={1.4}
         strokeLinejoin="round"
       />
