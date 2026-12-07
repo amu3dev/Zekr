@@ -11,6 +11,7 @@ import { toArabicDigits } from '../arabic';
 import { PRESET_TARGETS } from '../counter';
 import type { ThemeTokens } from '../theme';
 import { useTheme } from '../theme';
+import { FONTS } from '../typography';
 
 interface Props {
   currentTarget: number;
@@ -132,13 +133,13 @@ function createStyles(theme: ThemeTokens) {
     },
     title: {
       color: theme.text,
+      fontFamily: FONTS.uiExtraBold,
       fontSize: 14.5,
-      fontWeight: '800',
     },
     hint: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
-      fontWeight: '500',
     },
     row: {
       flexDirection: 'row',
@@ -186,12 +187,12 @@ function createStyles(theme: ThemeTokens) {
     },
     tabletNumber: {
       color: theme.textMuted,
+      fontFamily: FONTS.uiBold,
       fontSize: 14,
-      fontWeight: '700',
     },
     tabletNumberSelected: {
       color: theme.warm,
-      fontWeight: '800',
+      fontFamily: FONTS.uiExtraBold,
     },
     customText: {
       fontSize: 12.5,

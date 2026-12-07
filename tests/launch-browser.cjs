@@ -21,7 +21,7 @@ fs.writeFileSync(path.join(scratch, 'entry.tsx'), `import React from 'react'; im
 esbuild.buildSync({
   entryPoints: [path.join(scratch, 'entry.tsx')], bundle: true, outfile: path.join(scratch, 'bundle.js'), jsx: 'automatic',
   nodePaths: [qaModules, path.join(root, 'node_modules')],
-  alias: { react: path.dirname(resolveQA('react/package.json')), 'react-dom': path.dirname(resolveQA('react-dom/package.json')), 'react-native': path.join(scratch, 'rn.ts'), 'expo-splash-screen': path.join(scratch, 'splash.ts'), 'expo-haptics': path.join(scratch, 'haptics.ts'), 'react-native-safe-area-context': path.join(scratch, 'safe.tsx') },
+  alias: { react: path.dirname(resolveQA('react/package.json')), 'react-dom': path.dirname(resolveQA('react-dom/package.json')), 'react-native': path.join(scratch, 'rn.ts'), 'expo-splash-screen': path.join(scratch, 'splash.ts'), 'expo-haptics': path.join(scratch, 'haptics.ts'), 'expo-font': path.join(root, 'tests/support/font-mock.ts'), 'react-native-safe-area-context': path.join(scratch, 'safe.tsx') },
   resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js'], loader: { '.png': 'dataurl', '.ttf': 'dataurl' },
   define: { global: 'globalThis', __DEV__: 'true', 'process.env.NODE_ENV': '"development"', 'process.env.EXPO_OS': '"web"' },
 });
@@ -45,21 +45,32 @@ fs.mkdirSync(output, { recursive: true });
  const first=await pageFor({video:true});
  await first.page.evaluate(()=>window.mountApp());
  await first.page.getByRole('button',{name:'تخطي المقدمة'}).waitFor();
- await first.page.waitForTimeout(400);
+ await first.page.getByText('صُمم ليكون رفيقًا هادئًا لذكر الله').waitFor();
+ await first.page.getByText('خاليًا تمامًا من الإعلانات والتتبع').waitFor();
+ await first.page.waitForTimeout(1400);
  await first.page.screenshot({path:output+'/launch-browser.png'});
- await first.page.waitForTimeout(700);
- assert.equal(await first.page.getByRole('button',{name:'تخطي المقدمة'}).count(),0);
+ await first.page.getByRole('button',{name:'تخطي المقدمة'}).waitFor({state:'detached',timeout:4500});
  assert.equal(await first.page.evaluate(()=>window.nativeHides),1);
  await first.page.screenshot({path:output+'/home-browser.png'});
  await first.page.evaluate(()=>{window.qa.background();window.qa.foreground();});
  await first.page.waitForTimeout(100);
  assert.equal(await first.page.getByRole('button',{name:'تخطي المقدمة'}).count(),0);
  assert.equal(await first.page.evaluate(()=>window.nativeHides),1);
- results.push('Normal launch exits; background/foreground does not replay; native hide called once.');
+ results.push('Normal first launch shows canonical message, exits; background/foreground does not replay; native hide called once.');
  const video=first.page.video();await first.context.close();await video.saveAs(output+'/launch-browser.webm');
+ const returning=await pageFor({counter:{count:5,target:33,dhikrId:'tasbih_tahmid',totalSessionCount:12,hapticsEnabled:false,visualEffectsEnabled:true,fullScreenTap:false},theme:'emeraldSanctuary'});
+ const t0=Date.now();
+ await returning.page.evaluate(()=>window.mountApp());
+ await returning.page.getByRole('button',{name:'تخطي المقدمة'}).waitFor();
+ await returning.page.getByText('صُمم ليكون رفيقًا هادئًا لذكر الله').waitFor();
+ assert.equal(await returning.page.getByText('خاليًا تمامًا من الإعلانات والتتبع').count(),0);
+ await returning.page.getByRole('button',{name:'تخطي المقدمة'}).waitFor({state:'detached',timeout:2200});
+ assert.ok(Date.now()-t0<2400);
+ results.push('Returning cold launch uses 1.25s sequence without first-launch subtext.');
+ await returning.context.close();
  const strict=await pageFor();await strict.page.evaluate(()=>window.mountApp(true));
  await strict.page.waitForFunction(()=>window.nativeHides===1);
- await strict.page.getByRole('button',{name:'تخطي المقدمة'}).waitFor({state:'detached'});
+ await strict.page.getByRole('button',{name:'تخطي المقدمة'}).waitFor({state:'detached',timeout:4500});
  assert.equal(await strict.page.evaluate(()=>window.nativeHides),1);
  assert.equal(await strict.page.evaluate(()=>window.qa.starts.length),1);
  assert.equal(await strict.page.evaluate(()=>(window.qa.haptics||[]).length),0);
@@ -98,8 +109,8 @@ fs.mkdirSync(output, { recursive: true });
 
  for (const mode of ['failAnimation','unknownMotion']) {
   const fallback=await pageFor();await fallback.page.evaluate(m=>{window.qa[m]();window.mountApp();},mode);
-  await fallback.page.waitForFunction(()=>window.nativeHides===1);await fallback.page.waitForTimeout(1000);
-  assert.equal(await fallback.page.getByRole('button',{name:'تخطي المقدمة'}).count(),0);
+  await fallback.page.waitForFunction(()=>window.nativeHides===1);
+  await fallback.page.getByRole('button',{name:'تخطي المقدمة'}).waitFor({state:'detached',timeout:4500});
   results.push(mode+': native handoff is independent of the bounded fallback.');await fallback.context.close();
  }
 
@@ -109,7 +120,7 @@ fs.mkdirSync(output, { recursive: true });
  await burst.page.evaluate(()=>{
   const element=document.querySelector('[aria-label^="عدّاد "]');
   let fiber=element[Object.keys(element).find(key=>key.startsWith('__reactFiber$'))];
-  while(fiber && fiber.type?.name!=='CounterRing')fiber=fiber.return;
+  while(fiber && fiber.type?.name!=='CounterRing' && fiber.type?.name!=='ArtisanCounterRing')fiber=fiber.return;
   if(!fiber)throw new Error('CounterRing callback not found');
   window.qa.haptics=[];fiber.memoizedProps.onPress();fiber.memoizedProps.onPress();fiber.memoizedProps.onPress();
  });
@@ -130,13 +141,13 @@ fs.mkdirSync(output, { recursive: true });
  await delayed.page.waitForFunction(()=>window.nativeHides===1);
  await delayed.page.waitForTimeout(350);
  assert.equal(await delayed.page.evaluate(()=>window.qa.starts.length),1);
- await delayed.page.waitForTimeout(600);assert.equal(await delayed.page.getByRole('button',{name:'تخطي المقدمة'}).count(),0);
+ await delayed.page.getByRole('button',{name:'تخطي المقدمة'}).waitFor({state:'detached',timeout:4500});
  results.push('A delayed motion preference starts the intro without delaying native hide or extending the deadline.');await delayed.context.close();
 
  const hold=await pageFor();await hold.page.evaluate(()=>window.mountApp());await hold.page.getByRole('button',{name:'تخطي المقدمة'}).waitFor();
  const cdp=await hold.context.newCDPSession(hold.page);
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:422}]});
- await hold.page.waitForTimeout(1100);
+ await hold.page.waitForTimeout(3500);
  assert.equal(await hold.page.getByRole('button',{name:'تخطي المقدمة'}).count(),1);
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await hold.page.waitForTimeout(500);
  assert.equal(await hold.page.evaluate(()=>localStorage.getItem('@dhikr/counter-state/v1')),null);

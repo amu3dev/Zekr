@@ -17,6 +17,7 @@ import { formatArabicNumber, normalizeDigits, toArabicDigits } from '../arabic';
 import { DHIKR_OPTIONS, DhikrOption, isValidTarget, MAX_TARGET, MIN_TARGET } from '../counter';
 import { THEME_OPTIONS, useTheme } from '../theme';
 import type { ThemeTokens } from '../theme';
+import { FONTS } from '../typography';
 import type { VisualStyle } from '../visualStyle';
 import { BookIcon, CheckIcon, ChevronDownIcon, CloseIcon, FullScreenIcon, SparkleIcon, VibrateIcon } from './Icons';
 import { CurrentThemeCard, ThemeGallery } from './ThemeGallery';
@@ -655,7 +656,7 @@ function createStyles(theme: ThemeTokens) {
     backdrop: {
       alignItems: 'center',
       backgroundColor: theme.backdrop,
-      direction: Platform.OS === 'web' ? undefined : 'rtl',
+      ...(Platform.OS === 'web' ? {} : { direction: 'rtl' as const }),
       flex: 1,
       justifyContent: 'center',
       padding: 18,
@@ -695,12 +696,12 @@ function createStyles(theme: ThemeTokens) {
     },
     title: {
       color: theme.text,
+      fontFamily: FONTS.uiExtraBold,
       fontSize: 22,
-      fontWeight: '800',
-      letterSpacing: -0.3,
     },
     subtitle: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 12.5,
       lineHeight: 18,
       marginTop: 4,
@@ -738,11 +739,12 @@ function createStyles(theme: ThemeTokens) {
     },
     categoryChipText: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 12,
     },
     categoryChipTextSelected: {
       color: theme.warm,
-      fontWeight: '700',
+      fontFamily: FONTS.uiBold,
     },
     dhikrList: {
       maxHeight: 390,
@@ -772,8 +774,8 @@ function createStyles(theme: ThemeTokens) {
     },
     dhikrTitle: {
       color: theme.textSoft,
+      fontFamily: FONTS.uiBold,
       fontSize: 14,
-      fontWeight: '700',
     },
     dhikrTitleSelected: {
       color: theme.warm,
@@ -786,6 +788,7 @@ function createStyles(theme: ThemeTokens) {
     },
     dhikrBadgeText: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 10,
     },
     selectedCircle: {
@@ -800,9 +803,10 @@ function createStyles(theme: ThemeTokens) {
     warmIcon: { color: theme.warm },
     dhikrPhrase: {
       color: theme.text,
-      fontSize: 16.5,
-      fontWeight: '600',
-      lineHeight: 26,
+      fontFamily: FONTS.dhikrBold,
+      fontSize: 17,
+      includeFontPadding: true,
+      lineHeight: 32,
       marginBottom: 8,
     },
     virtueBox: {
@@ -817,6 +821,7 @@ function createStyles(theme: ThemeTokens) {
     virtueText: {
       color: theme.textDim,
       flex: 1,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
       lineHeight: 16,
     },
@@ -842,15 +847,16 @@ function createStyles(theme: ThemeTokens) {
     },
     presetChipText: {
       color: theme.textMuted,
+      fontFamily: FONTS.uiSemiBold,
       fontSize: 14,
-      fontWeight: '600',
     },
     presetChipTextSelected: {
       color: theme.warm,
-      fontWeight: '700',
+      fontFamily: FONTS.uiBold,
     },
     inputSectionLabel: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 12,
       marginBottom: 8,
     },
@@ -860,8 +866,8 @@ function createStyles(theme: ThemeTokens) {
       borderRadius: 16,
       borderWidth: 1.2,
       color: theme.text,
+      fontFamily: FONTS.uiBold,
       fontSize: 24,
-      fontWeight: '700',
       paddingHorizontal: 16,
       paddingVertical: 12,
     },
@@ -871,6 +877,7 @@ function createStyles(theme: ThemeTokens) {
     },
     errorText: {
       color: theme.danger,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11.5,
       marginTop: 6,
     },
@@ -886,11 +893,12 @@ function createStyles(theme: ThemeTokens) {
     },
     sectionTitle: {
       color: theme.text,
+      fontFamily: FONTS.uiExtraBold,
       fontSize: 15,
-      fontWeight: '800',
     },
     sectionHint: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
     },
     browseThemes: {
@@ -908,6 +916,7 @@ function createStyles(theme: ThemeTokens) {
     },
     browseCount: {
       color: theme.textMuted,
+      fontFamily: FONTS.uiRegular,
       fontSize: 12,
       marginTop: 4,
       textAlign: 'right',
@@ -934,11 +943,12 @@ function createStyles(theme: ThemeTokens) {
     },
     settingTitle: {
       color: theme.text,
+      fontFamily: FONTS.uiSemiBold,
       fontSize: 14.5,
-      fontWeight: '600',
     },
     settingDesc: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11.5,
       marginTop: 2,
     },
@@ -953,16 +963,18 @@ function createStyles(theme: ThemeTokens) {
     },
     statsLabel: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 12,
     },
     statsCount: {
       color: theme.warm,
+      fontFamily: FONTS.uiExtraBold,
       fontSize: 32,
-      fontWeight: '800',
       marginVertical: 4,
     },
     statsSubtext: {
       color: theme.textMuted,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
     },
     resetStatsButton: {
@@ -972,6 +984,7 @@ function createStyles(theme: ThemeTokens) {
     },
     resetStatsText: {
       color: theme.danger,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
     },
     aboutBox: {
@@ -986,8 +999,9 @@ function createStyles(theme: ThemeTokens) {
     aboutText: {
       color: theme.textDim,
       flex: 1,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
-      lineHeight: 16,
+      lineHeight: 18,
     },
     actions: {
       flexDirection: 'row',
@@ -1018,8 +1032,8 @@ function createStyles(theme: ThemeTokens) {
     actionButtonText: {
       textAlign: 'center',
       flexShrink: 1,
+      fontFamily: FONTS.uiBold,
       fontSize: 14,
-      fontWeight: '700',
     },
     primaryText: {
       color: theme.onWarm,

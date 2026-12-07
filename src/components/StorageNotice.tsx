@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import { counterPersistence, routinePersistence, themePersistence, visualStylePersistence } from '../storage';
 import { useTheme } from '../theme';
+import { FONTS } from '../typography';
 
 /** Native Modals sit above the root view, so surface unsaved progress there too. */
 export function StorageSaveNotice() {
@@ -59,8 +60,8 @@ export function StorageNotice({ initialization, onRetry }: {
 
 const styles = StyleSheet.create({
   modalNotice: { maxHeight: 200, flexGrow: 0, marginBottom: 8 },
-  notice: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 8, direction: Platform.OS === 'web' ? undefined : 'rtl' },
-  title: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
-  message: { fontSize: 14, lineHeight: 22, textAlign: 'center' },
+  notice: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 8, ...(Platform.OS === 'web' ? {} : { direction: 'rtl' as const }) },
+  title: { fontFamily: FONTS.uiBold, fontSize: 16, textAlign: 'center' },
+  message: { fontFamily: FONTS.uiRegular, fontSize: 14, lineHeight: 22, textAlign: 'center' },
   retry: { minHeight: 48, justifyContent: 'center', borderWidth: 1, borderRadius: 12, padding: 8 },
 });

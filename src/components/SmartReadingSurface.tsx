@@ -5,6 +5,7 @@ import { toArabicDigits } from '../arabic';
 import { useReadingSafety } from '../hooks/useReadingSafety';
 import { measuredReadingPages, READING_SPEEDS, segmentDhikr, type ReadingLine, type ReadingPreferences } from '../smartReading';
 import { useTheme } from '../theme';
+import { FONTS } from '../typography';
 import { ReadingText } from './ReadingText';
 
 export function ReadingControl({ label, onPress, disabled = false, selected = false, choice = false }: {
@@ -17,7 +18,7 @@ export function ReadingControl({ label, onPress, disabled = false, selected = fa
     disabled={disabled} onPress={onPress} style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 10,
       justifyContent: 'center', borderRadius: 10, opacity: disabled ? 0.5 : 1,
       backgroundColor: selected ? theme.warmSurface : undefined }}>
-    <Text style={{ color: theme.text, textAlign: 'center', writingDirection: 'rtl', fontSize: 13, lineHeight: 22 }}>{label}</Text>
+    <Text style={{ color: theme.text, fontFamily: selected ? FONTS.uiBold : FONTS.uiSemiBold, textAlign: 'center', writingDirection: 'rtl', fontSize: 13, lineHeight: 22 }}>{label}</Text>
   </Pressable>;
 }
 
@@ -46,9 +47,9 @@ export function SmartReadingSurface({ phrase, preferences, preview = false }: {
   const auto = allowed && !oversizedLine && playing && (mode === 'ticker' || progression === 'automatic');
   const travel = Math.max(0, textWidth - width);
   const styles = StyleSheet.create({
-    phrase: { color: theme.text, fontSize: 23, lineHeight: 44, includeFontPadding: true, textAlign: 'right', writingDirection: 'rtl' },
+    phrase: { color: theme.text, fontFamily: FONTS.dhikrRegular, fontSize: 23, lineHeight: 46, includeFontPadding: true, textAlign: 'right', writingDirection: 'rtl' },
     controls: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 2 },
-    note: { color: theme.textMuted, fontSize: 12, lineHeight: 22, textAlign: 'center', writingDirection: 'rtl' },
+    note: { color: theme.textMuted, fontFamily: FONTS.uiRegular, fontSize: 12, lineHeight: 22, textAlign: 'center', writingDirection: 'rtl' },
   });
   // Losing safety permission requires a fresh explicit start, never a silent resume.
   const playbackKey = `${allowed}:${progression}`;
@@ -99,7 +100,7 @@ export function SmartReadingSurface({ phrase, preferences, preview = false }: {
       <Text selectable testID="smart-accessible-phrase" style={[styles.phrase, { paddingVertical: 8 }]}>{phrase}</Text>
     </ScrollView> : mode === 'ticker' ? <View {...Platform.select({ web: { dir: 'ltr' } })}
       onLayout={event => setWidth(event.nativeEvent.layout.width)}
-      style={{ overflow: 'hidden', direction: Platform.OS === 'web' ? undefined : 'ltr', paddingVertical: 12 }}>
+      style={{ overflow: 'hidden', ...(Platform.OS === 'web' ? {} : { direction: 'ltr' as const }), paddingVertical: 12 }}>
       <ScrollView horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false} style={{ opacity: textWidth ? 1 : 0 }}
         contentContainerStyle={{ width: textWidth ? Math.max(width, textWidth) : undefined }}>
         <Animated.View style={{ width: textWidth || undefined, transform: [{ translateX: Animated.subtract(translation, travel) }] }}>

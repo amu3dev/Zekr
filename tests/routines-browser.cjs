@@ -59,8 +59,8 @@ require(resolveQA('esbuild')).buildSync({entryPoints:[path.join(scratch,'entry.t
   outfile:path.join(scratch,'bundle.js'), jsx:'automatic', nodePaths:[qaModules,path.join(root,'node_modules')],
   alias:{react:path.dirname(resolveQA('react/package.json')), 'react-dom':path.dirname(resolveQA('react-dom/package.json')),
     'react-native':path.join(scratch,'rn.tsx'), 'react-native-safe-area-context':path.join(scratch,'safe.tsx'),
-    'expo-splash-screen':path.join(scratch,'splash.ts'), 'expo-haptics':path.join(scratch,'haptics.ts')},
-  resolveExtensions:['.web.tsx','.web.ts','.web.js','.tsx','.ts','.js'], loader:{'.png':'dataurl'},
+    'expo-splash-screen':path.join(scratch,'splash.ts'), 'expo-haptics':path.join(scratch,'haptics.ts'), 'expo-font':path.join(root,'tests/support/font-mock.ts')},
+  resolveExtensions:['.web.tsx','.web.ts','.web.js','.tsx','.ts','.js'], loader:{'.png':'dataurl','.ttf':'dataurl'},
   define:{global:'globalThis',__DEV__:'true','process.env.NODE_ENV':'"development"','process.env.EXPO_OS':'"web"'},
 });
 const bundle = fs.readFileSync(path.join(scratch,'bundle.js'),'utf8');

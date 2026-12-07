@@ -11,6 +11,7 @@ import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import type { DhikrOption } from '../counter';
 import type { ThemeTokens } from '../theme';
 import { useTheme } from '../theme';
+import { FONTS } from '../typography';
 import { ChevronDownIcon, RosetteClasp, SparkleIcon } from './Icons';
 import { ArabesqueCorner } from './MihrabArchitecture';
 
@@ -224,8 +225,8 @@ function createStyles(theme: ThemeTokens) {
     },
     categoryText: {
       color: theme.warm,
+      fontFamily: FONTS.uiBold,
       fontSize: 11,
-      fontWeight: '700',
     },
     changeHint: {
       alignItems: 'center',
@@ -240,14 +241,15 @@ function createStyles(theme: ThemeTokens) {
     },
     changeText: {
       color: theme.textDim,
+      fontFamily: FONTS.uiSemiBold,
       fontSize: 11,
-      fontWeight: '600',
     },
     phraseText: {
       color: theme.text,
+      fontFamily: FONTS.dhikrBold,
       fontSize: 20.5,
-      fontWeight: '700',
-      lineHeight: 33,
+      includeFontPadding: true,
+      lineHeight: 38,
       textAlign: 'center',
       marginVertical: 4,
       ...Platform.select({
@@ -260,8 +262,8 @@ function createStyles(theme: ThemeTokens) {
       }),
     },
     phraseTextLong: {
-      fontSize: 16,
-      lineHeight: 26,
+      fontSize: 17,
+      lineHeight: 32,
     },
     virtueBadge: {
       alignItems: 'center',
@@ -278,8 +280,9 @@ function createStyles(theme: ThemeTokens) {
     virtueText: {
       color: theme.textMuted,
       flex: 1,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
-      lineHeight: 16,
+      lineHeight: 18,
     },
   });
 }

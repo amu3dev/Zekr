@@ -22,6 +22,7 @@ import { getMilestoneProgress } from '../counter';
 import type { RoutineProgress } from '../routines';
 import { useTheme } from '../theme';
 import type { ThemeTokens } from '../theme';
+import { FONTS } from '../typography';
 import {
   AndalusianMinaretFinial,
   InnerMihrabArch,
@@ -392,7 +393,7 @@ export function ArtisanCounterRing({
               height: '43%',
               top: '28%',
               position: 'absolute',
-              direction: Platform.OS === 'web' ? undefined : 'ltr',
+              ...(Platform.OS === 'web' ? {} : { direction: 'ltr' as const }),
             }}
           >
             <Text
@@ -502,13 +503,13 @@ function createStyles(theme: ThemeTokens) {
       textAlign: 'center',
       textAlignVertical: 'center',
       color: theme.warm,
+      fontFamily: FONTS.uiBold,
       fontSize: 11,
-      fontWeight: '700',
       includeFontPadding: false,
     },
     countText: {
       color: theme.warmBright,
-      fontWeight: '800',
+      fontFamily: FONTS.uiExtraBold,
       includeFontPadding: true,
       letterSpacing: 0,
       textAlignVertical: 'center',
@@ -520,13 +521,13 @@ function createStyles(theme: ThemeTokens) {
           textShadowOffset: { width: 0, height: 2 },
           textShadowRadius: 10,
         },
-        android: { fontFamily: 'sans-serif' },
+        android: {},
       }),
     },
     targetText: {
       color: theme.textMuted,
+      fontFamily: FONTS.uiSemiBold,
       fontSize: 14,
-      fontWeight: '600',
       position: 'absolute',
       bottom: '14%',
       height: '13%',
@@ -537,8 +538,8 @@ function createStyles(theme: ThemeTokens) {
     },
     targetSeparator: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 12,
-      fontWeight: '500',
     },
     completionSlot: {
       position: 'absolute',
@@ -553,8 +554,8 @@ function createStyles(theme: ThemeTokens) {
       textAlign: 'center',
       textAlignVertical: 'center',
       color: theme.success,
+      fontFamily: FONTS.uiBold,
       fontSize: 10.5,
-      fontWeight: '800',
     },
   });
 }

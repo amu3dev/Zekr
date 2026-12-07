@@ -6,6 +6,7 @@ import { usePersistentState } from '../hooks/usePersistentState';
 import { READING_MODES, type ReadingPreferences as Preferences } from '../smartReading';
 import { readingPersistence } from '../storage';
 import { useTheme } from '../theme';
+import { FONTS } from '../typography';
 import { ReadingControl, SmartReadingSurface } from './SmartReadingSurface';
 
 export function ReadingPreferences({ compact = false, phrase }: { compact?: boolean; phrase?: string }) {
@@ -16,7 +17,7 @@ export function ReadingPreferences({ compact = false, phrase }: { compact?: bool
   const label = READING_MODES.find(mode => mode.id === value.mode)!.label;
   return <View testID="reading-preferences" style={{ gap: 6, paddingVertical: compact ? 0 : 12 }}>
     {compact ? <ReadingControl label={`طريقة القراءة: ${label}`} onPress={() => setExpanded(old => !old)} /> :
-      <View style={{ gap: 4 }}><Text accessibilityRole="header" style={{ color: theme.text, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>طريقة قراءة الأذكار</Text><Text style={{ color: theme.textMuted, fontSize: 12, lineHeight: 22, textAlign: 'right' }}>نظام القراءة الذكية للأذكار</Text></View>}
+      <View style={{ gap: 4 }}><Text accessibilityRole="header" style={{ color: theme.text, fontFamily: FONTS.uiBold, fontSize: 17, textAlign: 'right' }}>طريقة قراءة الأذكار</Text><Text style={{ color: theme.textMuted, fontFamily: FONTS.uiRegular, fontSize: 12, lineHeight: 22, textAlign: 'right' }}>نظام القراءة الذكية للأذكار</Text></View>}
     {expanded && <>
       {compact ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
         {READING_MODES.map(mode => <ReadingControl key={mode.id} choice label={mode.label} selected={value.mode === mode.id}
@@ -36,8 +37,8 @@ export function ReadingPreferences({ compact = false, phrase }: { compact?: bool
         </View>}
       </>}
       {!compact && <View testID="reading-live-preview" style={{ padding: 12, borderRadius: 14, backgroundColor: theme.warmSurface }}>
-        <Text style={{ color: theme.textMuted, textAlign: 'right', fontSize: 12, paddingBottom: 8 }}>معاينة حية — سيد الاستغفار</Text>
-        {value.mode === 'full' ? <ScrollView style={{ maxHeight: 140 }}><Text style={{ color: theme.text, fontSize: 20, lineHeight: 38, textAlign: 'right', writingDirection: 'rtl', paddingVertical: 8 }}>
+        <Text style={{ color: theme.textMuted, fontFamily: FONTS.uiRegular, textAlign: 'right', fontSize: 12, paddingBottom: 8 }}>معاينة حية — سيد الاستغفار</Text>
+        {value.mode === 'full' ? <ScrollView style={{ maxHeight: 140 }}><Text style={{ color: theme.text, fontFamily: FONTS.dhikrRegular, includeFontPadding: true, fontSize: 20, lineHeight: 42, textAlign: 'right', writingDirection: 'rtl', paddingVertical: 8 }}>
           {phrase ?? DHIKR_OPTIONS.find(item => item.id === 'sayyid_istighfar')!.phrase}
         </Text></ScrollView> : <SmartReadingSurface key={value.mode} preview preferences={value}
           phrase={phrase ?? DHIKR_OPTIONS.find(item => item.id === 'sayyid_istighfar')!.phrase} />}

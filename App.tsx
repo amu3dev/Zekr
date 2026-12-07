@@ -1,4 +1,5 @@
 import { isRunningInExpoGo } from 'expo';
+import { useFonts } from 'expo-font';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as SplashScreen from 'expo-splash-screen';
@@ -55,6 +56,8 @@ import { useTheme } from './src/theme';
 import type { ThemeTokens } from './src/theme';
 import { counterPersistence, routinePersistence, themePersistence, visualStylePersistence } from './src/storage';
 import { getRoutineProgress, routineReducer, type RoutineAction } from './src/routines';
+import { FONT_ASSETS } from './src/fontAssets';
+import { FONTS } from './src/typography';
 import type { VisualStyle } from './src/visualStyle';
 
 // Keep the native Midnight Sapphire launch identity in place until both the
@@ -104,6 +107,8 @@ function CounterScreen() {
   const [pendingRoutine, setPendingRoutine] = useState<RoutineAction | null>(null);
   const routineReady = routineHydration !== 'loading';
   const visualStyleReady = visualStyleHydration !== 'loading';
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
+  const fontsReady = fontsLoaded || Boolean(fontError);
   const guided = routineHydration === 'ready' && routineState.inRoutine && routineState.session
     ? getRoutineProgress(routineState.session) : undefined;
   const isLoaded = hydration === 'ready';
@@ -141,12 +146,12 @@ function CounterScreen() {
   }, [completion]);
 
   useEffect(() => {
-    const canShowHome = isLoaded && isThemeReady && routineReady && visualStyleReady && isHomeLaidOut;
+    const canShowHome = isLoaded && isThemeReady && routineReady && visualStyleReady && fontsReady && isHomeLaidOut;
     if ((canShowHome || (hasHydrationError && isRecoveryLaidOut)) && !nativeHidden.current) {
       nativeHidden.current = true;
       SplashScreen.hideAsync().catch(() => undefined);
     }
-  }, [isHomeLaidOut, isLoaded, isThemeReady, routineReady, visualStyleReady, hasHydrationError, isRecoveryLaidOut]);
+  }, [isHomeLaidOut, isLoaded, isThemeReady, routineReady, visualStyleReady, fontsReady, hasHydrationError, isRecoveryLaidOut]);
 
   const retryStorage = useCallback(() => {
     void counterPersistence.retry();
@@ -155,6 +160,10 @@ function CounterScreen() {
     void visualStylePersistence.retry();
   }, []);
 
+  const isFirstLaunch =
+    state.totalSessionCount === 0 &&
+    state.count === 0 &&
+    routineState.totalRecorded === 0;
   const dhikr = getDhikr(state.dhikrId);
   const { activeMilestone } = getMilestoneProgress(state.count, state.target);
   const isPresetTarget = (PRESET_TARGETS as readonly number[]).includes(state.target);
@@ -285,7 +294,7 @@ function CounterScreen() {
       <View pointerEvents="none" style={styles.backgroundOrb} />
       {visualStyle === 'sanctuary' && <SanctuaryAtmosphere width={width} height={height} />}
 
-      {isLoaded && isThemeReady && routineReady && visualStyleReady && (
+      {isLoaded && isThemeReady && routineReady && visualStyleReady && fontsReady && (
         <View
           {...Platform.select({ web: { lang: 'ar' } })}
           aria-hidden={launchVisible}
@@ -348,7 +357,7 @@ function CounterScreen() {
           >
             <View style={[styles.scrollContent, fitsCounting && styles.fitContent]}>
               {routineHydration === 'error' ? <View style={{ gap: 8 }}>
-                <Text style={{ color: theme.text, textAlign: 'center' }}>تعذّر استعادة الورد المحفوظ. يمكنك متابعة التسبيح الفردي؛ لم نغيّر بيانات الورد.</Text>
+                <Text style={{ color: theme.text, textAlign: 'center', fontFamily: FONTS.uiRegular }}>تعذّر استعادة الورد المحفوظ. يمكنك متابعة التسبيح الفردي؛ لم نغيّر بيانات الورد.</Text>
                 <RoutineButton label="إعادة محاولة استعادة الورد" onPress={() => { void routinePersistence.retry(); }} />
               </View> : null}
               {guided ? <RoutineHeader progress={guided} onTap={handleIncrement} onUndo={handleUndo} /> : dhikr.phrase.length > 80 ? (
@@ -615,7 +624,9 @@ function CounterScreen() {
       />
       {launchVisible && !hasHydrationError && (
         <LaunchExperience
-          ready={isLoaded && isThemeReady && routineReady && visualStyleReady && isHomeLaidOut}
+          ready={isLoaded && isThemeReady && routineReady && visualStyleReady && fontsReady && isHomeLaidOut}
+          isFirstLaunch={isFirstLaunch}
+          theme={theme}
           onFinish={finishLaunch}
         />
       )}
@@ -676,7 +687,7 @@ function createStyles(theme: ThemeTokens) {
       width: 260,
     },
     root: {
-      direction: Platform.OS === 'web' ? undefined : 'rtl',
+      ...(Platform.OS === 'web' ? {} : { direction: 'rtl' as const }),
       flex: 1,
     },
     topBar: {
@@ -709,9 +720,8 @@ function createStyles(theme: ThemeTokens) {
     },
     appTitle: {
       color: theme.text,
+      fontFamily: FONTS.uiExtraBold,
       fontSize: 26,
-      fontWeight: '800',
-      letterSpacing: -0.5,
       ...Platform.select({
         ios: {
           textShadowColor: theme.warmSurface,
@@ -723,6 +733,7 @@ function createStyles(theme: ThemeTokens) {
     },
     appSubtitle: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 10.5,
       marginTop: 1,
     },
@@ -778,8 +789,8 @@ function createStyles(theme: ThemeTokens) {
     },
     dhikrCategoryText: {
       color: theme.warm,
+      fontFamily: FONTS.uiBold,
       fontSize: 11,
-      fontWeight: '700',
     },
     changeDhikrHint: {
       alignItems: 'center',
@@ -788,18 +799,20 @@ function createStyles(theme: ThemeTokens) {
     },
     changeDhikrText: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11.5,
     },
     dhikrPhraseText: {
       color: theme.text,
+      fontFamily: FONTS.dhikrBold,
       fontSize: 20,
-      fontWeight: '700',
-      lineHeight: 32,
+      includeFontPadding: true,
+      lineHeight: 37,
       textAlign: 'center',
     },
     dhikrPhraseLong: {
-      fontSize: 15.5,
-      lineHeight: 25,
+      fontSize: 16,
+      lineHeight: 30,
     },
     virtueSnippet: {
       alignItems: 'center',
@@ -814,6 +827,7 @@ function createStyles(theme: ThemeTokens) {
     virtueSnippetText: {
       color: theme.textDim,
       flex: 1,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
     },
     ringSection: {
@@ -841,11 +855,12 @@ function createStyles(theme: ThemeTokens) {
     },
     targetTitle: {
       color: theme.text,
+      fontFamily: FONTS.uiExtraBold,
       fontSize: 14,
-      fontWeight: '800',
     },
     targetHint: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
     },
     targetsReflow: { flexWrap: 'wrap' },
@@ -875,15 +890,16 @@ function createStyles(theme: ThemeTokens) {
     },
     targetChipText: {
       color: theme.textMuted,
+      fontFamily: FONTS.uiSemiBold,
       fontSize: 13.5,
-      fontWeight: '600',
     },
     targetChipTextSelected: {
       color: theme.onWarm,
-      fontWeight: '800',
+      fontFamily: FONTS.uiExtraBold,
     },
     privacyNote: {
       color: theme.textFaint,
+      fontFamily: FONTS.uiRegular,
       fontSize: 10.5,
       textAlign: 'center',
     },

@@ -17,6 +17,7 @@ import { getMilestoneProgress, type DhikrOption } from '../counter';
 import { getBeadCycle } from '../beads';
 import { useTheme } from '../theme';
 import type { ThemeTokens } from '../theme';
+import { FONTS } from '../typography';
 import { CloseIcon } from './Icons';
 import { CounterRing } from './CounterRing';
 import { CountingBackdrop, CountingGeometry } from './CountingBackdrop';
@@ -43,10 +44,10 @@ type Props = {
 
 
 function getPhraseStyle(phraseLength: number) {
-  if (phraseLength > 180) return { fontSize: 15.5, lineHeight: 25 };
-  if (phraseLength > 105) return { fontSize: 17.5, lineHeight: 28 };
-  if (phraseLength > 65) return { fontSize: 20, lineHeight: 32 };
-  return { fontSize: 23, lineHeight: 36 };
+  if (phraseLength > 180) return { fontSize: 15.5, lineHeight: 29 };
+  if (phraseLength > 105) return { fontSize: 17.5, lineHeight: 33 };
+  if (phraseLength > 65) return { fontSize: 20, lineHeight: 37 };
+  return { fontSize: 23, lineHeight: 42 };
 }
 
 export function FreeTapMode(props: Props) {
@@ -86,7 +87,7 @@ function AccessibleFreeTapMode({ count, target, completion, dhikr, effectsEnable
             completion={completion} decorative effectsEnabled={effectsEnabled} onPress={onTap} />
         </View>
       </Pressable>
-      <Text style={{ color: theme.textMuted, fontSize: 15, textAlign: 'center' }}>بياناتك محفوظة على جهازك فقط</Text>
+      <Text style={{ color: theme.textMuted, fontFamily: FONTS.uiRegular, fontSize: 15, textAlign: 'center' }}>بياناتك محفوظة على جهازك فقط</Text>
     </ScrollView>
   </View>;
 }
@@ -355,21 +356,20 @@ function createStyles(theme: ThemeTokens) {
     },
     modeLabel: {
       color: theme.textDim,
+      fontFamily: FONTS.uiBold,
       fontSize: 11,
-      fontWeight: '700',
-      letterSpacing: 0.5,
       marginBottom: 4,
     },
     dhikrTitle: {
       color: theme.warm,
+      fontFamily: FONTS.uiExtraBold,
       fontSize: 13,
-      fontWeight: '800',
       marginBottom: 10,
     },
     dhikrPhrase: {
       color: theme.text,
-      fontWeight: '700',
-      includeFontPadding: false,
+      fontFamily: FONTS.dhikrBold,
+      includeFontPadding: true,
       maxWidth: 420,
       textAlign: 'center',
       width: '100%',
@@ -402,24 +402,25 @@ function createStyles(theme: ThemeTokens) {
     },
     count: {
       color: theme.warmBright,
-      fontWeight: '800',
+      fontFamily: FONTS.uiExtraBold,
       includeFontPadding: false,
-      letterSpacing: -1.5,
+      letterSpacing: 0,
       textAlign: 'center',
     },
     progressText: {
       color: theme.textMuted,
+      fontFamily: FONTS.uiBold,
       fontSize: 14,
-      fontWeight: '700',
       marginTop: 6,
     },
     progressSeparator: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 12,
-      fontWeight: '500',
     },
     cycleText: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 11,
       marginTop: 7,
     },
@@ -430,10 +431,12 @@ function createStyles(theme: ThemeTokens) {
     },
     tapHint: {
       color: theme.textDim,
+      fontFamily: FONTS.uiRegular,
       fontSize: 12,
     },
     completionText: {
       color: theme.success,
+      fontFamily: FONTS.uiSemiBold,
       fontSize: 12,
       height: 24,
       marginTop: 6,
@@ -452,8 +455,8 @@ function createStyles(theme: ThemeTokens) {
     },
     exitText: {
       color: theme.warm,
+      fontFamily: FONTS.uiBold,
       fontSize: 13,
-      fontWeight: '700',
     },
     pressed: {
       opacity: 0.72,

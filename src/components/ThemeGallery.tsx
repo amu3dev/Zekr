@@ -5,6 +5,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { toArabicDigits } from '../arabic';
 import { getActiveBeadCount, TOTAL_BEADS } from '../beads';
 import { THEME_OPTIONS, useTheme, type ThemeTokens } from '../theme';
+import { FONTS } from '../typography';
 import { CheckIcon } from './Icons';
 
 /** Static sample, not a second counter: no gestures, effects, or session state. */
@@ -140,18 +141,18 @@ export function ThemeGallery() {
 const styles = StyleSheet.create({
   preview: { alignItems: 'center', justifyContent: 'center', paddingVertical: 6, borderRadius: 16 },
   previewCopy: { position: 'absolute', alignItems: 'center' },
-  previewCount: { fontSize: 22, fontWeight: '700' },
-  previewTarget: { fontSize: 9, marginTop: 1 },
-  currentCard: { borderWidth: 1, borderRadius: 18, padding: 12, gap: 12, direction: Platform.OS === 'web' ? undefined : 'rtl' },
+  previewCount: { fontFamily: FONTS.uiBold, fontSize: 22 },
+  previewTarget: { fontFamily: FONTS.uiRegular, fontSize: 9, marginTop: 1 },
+  currentCard: { borderWidth: 1, borderRadius: 18, padding: 12, gap: 12, ...(Platform.OS === 'web' ? {} : { direction: 'rtl' as const }) },
   currentCardCompact: { flexDirection: 'row', alignItems: 'center' },
   currentCopy: { flex: 1, flexShrink: 1 },
-  name: { fontSize: 15, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl' },
-  description: { fontSize: 12, textAlign: 'right', writingDirection: 'rtl', marginTop: 4 },
+  name: { fontFamily: FONTS.uiBold, fontSize: 15, textAlign: 'right', writingDirection: 'rtl' },
+  description: { fontFamily: FONTS.uiRegular, fontSize: 12, textAlign: 'right', writingDirection: 'rtl', marginTop: 4 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10 },
-  badgeText: { fontSize: 12, fontWeight: '600', textAlign: 'right', writingDirection: 'rtl', flexShrink: 1 },
+  badgeText: { fontFamily: FONTS.uiSemiBold, fontSize: 12, textAlign: 'right', writingDirection: 'rtl', flexShrink: 1 },
   galleryScroll: { maxHeight: 510, flexShrink: 1 },
   galleryContent: { paddingBottom: 4 },
-  grid: { gap: 12, direction: Platform.OS === 'web' ? undefined : 'rtl' },
+  grid: { gap: 12, ...(Platform.OS === 'web' ? {} : { direction: 'rtl' as const }) },
   gridRow: { flexDirection: 'row', gap: 12, alignItems: 'stretch' },
   emptyCell: { flex: 1 },
   galleryCard: { flex: 1, borderWidth: 2, borderRadius: 18, padding: 8, minHeight: 220 },

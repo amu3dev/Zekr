@@ -9,6 +9,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { getDhikrExcerpt, getReadingEndPadding, getReadingViewport } from '../reading';
 import type { Routine } from '../routines';
 import { useTheme } from '../theme';
+import { FONTS } from '../typography';
 import { BookIcon, UndoIcon } from './Icons';
 import { ModalShell } from './Modals';
 import { SourceBadge } from './SourceBadge';
@@ -41,20 +42,20 @@ export function DhikrReader({ phrase, title, source, details, counter, testID = 
     short: { justifyContent: 'center' },
     inlineRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
     excerpt: { flex: 1, minWidth: 0, gap: 2 },
-    phrase: { color: theme.text, fontSize: long ? 20 : 25, fontWeight: '700',
-      lineHeight: long ? 36 : 42, paddingVertical: 4, includeFontPadding: true, textAlign: 'center', writingDirection: 'rtl' },
+    phrase: { color: theme.text, fontFamily: FONTS.dhikrBold, fontSize: long ? 20 : 25,
+      lineHeight: long ? 38 : 46, paddingVertical: 4, includeFontPadding: true, textAlign: 'center', writingDirection: 'rtl' },
     readButton: { minHeight: 44, width: 66, gap: 4, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: theme.warmSurface },
-    readLabel: { color: theme.textMuted, fontSize: 11.5, textAlign: 'center', writingDirection: 'rtl' },
-    excerptLabel: { color: theme.textMuted, fontSize: 11.5, lineHeight: 18, textAlign: 'center', writingDirection: 'rtl' },
+    readLabel: { color: theme.textMuted, fontFamily: FONTS.uiSemiBold, fontSize: 11.5, textAlign: 'center', writingDirection: 'rtl' },
+    excerptLabel: { color: theme.textMuted, fontFamily: FONTS.uiRegular, fontSize: 11.5, lineHeight: 18, textAlign: 'center', writingDirection: 'rtl' },
     readingArea: { flexShrink: 1, minHeight: 0, paddingVertical: 12 },
     content: { gap: 18, paddingHorizontal: 4 },
-    full: { color: theme.text, fontSize: 23, lineHeight: 42, includeFontPadding: true, textAlign: 'center', writingDirection: 'rtl' },
-    detail: { color: theme.textMuted, fontSize: 14, lineHeight: 24, textAlign: 'right', writingDirection: 'rtl' },
+    full: { color: theme.text, fontFamily: FONTS.dhikrRegular, fontSize: 23, lineHeight: 46, includeFontPadding: true, textAlign: 'center', writingDirection: 'rtl' },
+    detail: { color: theme.textMuted, fontFamily: FONTS.uiRegular, fontSize: 14, lineHeight: 24, textAlign: 'right', writingDirection: 'rtl' },
     counterDock: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10,
       borderTopWidth: 1, borderTopColor: theme.surfaceBorder },
     count: { flex: 1, minHeight: 48, padding: 8, backgroundColor: theme.warmSurface, borderRadius: 14,
       borderWidth: 1, borderColor: theme.warmBorder, justifyContent: 'center' },
-    countText: { color: theme.text, fontSize: 19, fontWeight: '700', textAlign: 'center' },
+    countText: { color: theme.text, fontFamily: FONTS.uiBold, fontSize: 19, textAlign: 'center' },
     undo: { minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center' },
   }), [long, theme]);
   return <View>

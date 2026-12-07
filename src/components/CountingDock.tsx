@@ -2,6 +2,7 @@ import { Fragment, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useTheme } from '../theme';
+import { FONTS } from '../typography';
 import { BookIcon, FullScreenIcon, MoreIcon, ResetIcon, SparkleIcon, UndoIcon } from './Icons';
 
 /** One familiar dock; supports both baseline classic and enriched sanctuary variants. */
@@ -68,8 +69,8 @@ export function CountingDock({
         },
         label: {
           color: theme.textMuted,
+          fontFamily: isSanctuary ? FONTS.uiBold : FONTS.uiSemiBold,
           fontSize: 10.5,
-          fontWeight: isSanctuary ? '700' : '600',
           textAlign: 'center',
           width: '100%',
           flexShrink: 1,

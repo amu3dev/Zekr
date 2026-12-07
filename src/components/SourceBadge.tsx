@@ -5,6 +5,7 @@ import { toArabicDigits } from '../arabic';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { Routine } from '../routines';
 import { useTheme } from '../theme';
+import { FONTS } from '../typography';
 import { BookIcon } from './Icons';
 import { ModalShell } from './Modals';
 
@@ -19,14 +20,14 @@ export function SourceBadge({ source }: { source: Routine['source'] }) {
     badge: { minHeight: 44, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12,
       borderWidth: 1, borderColor: theme.warmBorder, backgroundColor: theme.warmSurface,
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap', flexShrink: 1 },
-    label: { color: theme.text, fontSize: 12.5, textAlign: 'center', writingDirection: 'rtl' },
+    label: { color: theme.text, fontFamily: FONTS.uiRegular, fontSize: 12.5, textAlign: 'center', writingDirection: 'rtl' },
     content: { gap: 16, paddingBottom: 6 },
-    citation: { color: theme.text, fontSize: 21, lineHeight: 34, textAlign: 'center', writingDirection: 'rtl' },
-    detail: { color: theme.textMuted, fontSize: 14, lineHeight: 24, textAlign: 'center', writingDirection: 'rtl' },
+    citation: { color: theme.text, fontFamily: FONTS.dhikrBold, includeFontPadding: true, fontSize: 21, lineHeight: 38, textAlign: 'center', writingDirection: 'rtl' },
+    detail: { color: theme.textMuted, fontFamily: FONTS.uiRegular, fontSize: 14, lineHeight: 24, textAlign: 'center', writingDirection: 'rtl' },
     action: { minHeight: 44, alignSelf: 'center', justifyContent: 'center', paddingHorizontal: 22, paddingVertical: 10,
       borderRadius: 14, backgroundColor: theme.warmSurface, borderColor: theme.warmBorder, borderWidth: 1 },
-    actionText: { color: theme.text, fontSize: 16, fontWeight: '600', textAlign: 'center' },
-    error: { color: theme.text, fontSize: 14, textAlign: 'right', writingDirection: 'rtl' },
+    actionText: { color: theme.text, fontFamily: FONTS.uiSemiBold, fontSize: 16, textAlign: 'center' },
+    error: { color: theme.text, fontFamily: FONTS.uiRegular, fontSize: 14, textAlign: 'right', writingDirection: 'rtl' },
   }), [theme]);
   const reference = `\u2066${toArabicDigits(source.reference)}\u2069`;
   const openSource = async () => {

@@ -41,7 +41,7 @@ await esbuild.build({
   plugins: process.env.ZEKR_QA_BASELINE_THEME ? [{ name: 'before-theme', setup(build) {
     build.onLoad({ filter: /src\/theme\.ts$/ }, () => ({ contents: fs.readFileSync(process.env.ZEKR_QA_BASELINE_THEME, 'utf8'), loader: 'ts', resolveDir: path.join(root, 'src') }));
   }}] : [],
-  alias: { react: path.dirname(resolveQA('react/package.json')), 'react-dom': path.dirname(resolveQA('react-dom/package.json')), 'react-native': path.join(scratch, 'rn.ts'), 'expo-splash-screen': path.join(scratch, 'splash.ts'), 'expo-haptics': path.join(scratch, 'haptics.ts'), 'react-native-safe-area-context': path.join(scratch, 'safe.tsx') },
+  alias: { react: path.dirname(resolveQA('react/package.json')), 'react-dom': path.dirname(resolveQA('react-dom/package.json')), 'react-native': path.join(scratch, 'rn.ts'), 'expo-splash-screen': path.join(scratch, 'splash.ts'), 'expo-haptics': path.join(scratch, 'haptics.ts'), 'expo-font': path.join(root, 'tests/support/font-mock.ts'), 'react-native-safe-area-context': path.join(scratch, 'safe.tsx') },
   resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js'], loader: { '.png': 'dataurl', '.ttf': 'dataurl' },
   define: { global: 'globalThis', __DEV__: 'true', 'process.env.NODE_ENV': '"development"', 'process.env.EXPO_OS': '"web"' },
 });
