@@ -9,6 +9,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -105,7 +106,7 @@ function CounterScreen() {
   const nativeHidden = useRef(false);
   const [openModal, setOpenModal] = useState<OpenModal>(null);
   const [pendingDhikr, setPendingDhikr] = useState<DhikrOption | null>(null);
-  const mainScroll = useRef<ScrollView>(null);
+  const mainScroll = useRef<ScrollViewInstance>(null);
 
   const [completion, setCompletion] = useState<string | null>(null);
   // Track queued actions with the same reducer, so feedback and background
